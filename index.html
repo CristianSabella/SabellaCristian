@@ -304,7 +304,7 @@
       </div>
       <div class="visu" id="visu" aria-label="Visualizador de música">
         <canvas id="visu-cv"></canvas>
-        <div class="visu-tema"><i></i><span>Piano clásico — Chopin, Beethoven, Debussy</span></div>
+        <div class="visu-tema"><i></i><span>Música de Argentum Online</span></div>
         <div class="visu-sel">
           <button data-v="sol" title="Sol de neón">A</button><button data-v="tunel" title="Túnel hipnótico">B</button><button data-v="aurora" title="Aurora">C</button><button data-v="espiral" title="Galaxia espiral">D</button><button data-v="barras" title="Ecualizador">E</button><button class="visu-auto on" title="Cambiar solo cada 25 segundos">⟳</button>
         </div>
@@ -390,6 +390,23 @@
           <li>Nada que cueste plata se activa sin que el usuario lo confirme.</li>
         </ul>
         <div class="tech"><span>Node.js</span><span>Express</span><span>SQLite</span><span>Gemini</span><span>ChatGPT</span><span>Meta API</span><span>Mercado Pago</span></div>
+      </div>
+    </div>
+
+    <div class="card featured reveal" data-c="web">
+      <div class="thumb"><span class="badge live">Nuevo</span><img src="img/dynamo-web.jpg?v=1" alt="Portada de la web de DyNamo: Tu negocio atendido las 24 horas" loading="lazy"></div>
+      <div class="card-body">
+        <h3>Web de DyNamo — La página para vender DyNamo</h3>
+        <p>La web oficial de DyNamo, pensada para mostrar en segundos qué hace y convertir visitas en clientes, con un diseño claro, moderno y animado.</p>
+        <ul>
+          <li>Celular con un chat que se escribe solo y avisos que flotan («Pedido nuevo», «Pago acreditado»).</li>
+          <li>Video demo animado de un pedido de principio a fin y «Probalo vos mismo», un chat interactivo.</li>
+          <li>Todo lo que hace DyNamo resumido, 23 preguntas frecuentes y descargas para celu y compu.</li>
+          <li>Contacto directo por WhatsApp y burbuja del bot (en construcción).</li>
+          <li>Seguridad: encabezados CSP, HSTS y anti-iframe; se publica sola desde GitHub en Cloudflare Pages.</li>
+        </ul>
+        <div class="tech"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Cloudflare Pages</span></div>
+        <div class="links"><a href="https://dynamobot.pages.dev" target="_blank"><i class="fas fa-up-right-from-square"></i> Ver en vivo</a></div>
       </div>
     </div>
 
@@ -710,7 +727,7 @@
 <footer>© <span id="year"></span> Cristian Sabella · Hecho con HTML, CSS y JavaScript</footer>
 
 <!-- Música: intenta arrancar sola al cargar; si el navegador no deja, arranca con el primer clic, toque o tecla -->
-<audio id="bg-music" src="Piano_Clasico.mp3" preload="auto"></audio>
+<audio id="bg-music" src="Argentum_Online.mp3" preload="auto"></audio>
 <div id="audio-box">
   <button id="audio-control" onclick="toggleAudio()" aria-label="Música"><i id="audio-icon" class="fas fa-music"></i></button>
   <input type="range" id="audio-volume" min="0" max="100" value="40" aria-label="Volumen">
@@ -1047,7 +1064,7 @@
   let userPaused = false;
   // Lista de canciones: cuando termina una arranca la siguiente, y después de la última vuelve a la primera
   const LISTA = [
-    { src: 'Piano_Clasico.mp3', titulo: 'Piano clásico — Chopin, Beethoven, Debussy' }
+    { src: 'Argentum_Online.mp3', titulo: 'Música de Argentum Online' }
   ];
   let tema = 0;
   audio.addEventListener('ended', () => {
