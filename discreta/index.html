@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Práctica Discreta: teoría</title>
+<meta name="claude:search" content="Práctica de examen de Matemática Discreta con preguntas de teoría de opción múltiple: cada pregunta tiene cinco opciones, tres correctas y dos incorrectas. Se puede filtrar por tema (grafos, árboles, recurrencia, enteros, diofánticas, congruencias, álgebra de Boole), corregir cada pregunta y ver el puntaje.">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tranquila, de estudio. IDEA: hoja de examen corregida. PICTURE: la pregunta misma.
+   COLOUR: azul oxford, blanco, magenta para el resultado. TYPE: Red Hat. LAYOUT: una columna. */
+:root{color-scheme:light dark;--bg:light-dark(#eef1f7,#070f26);--card:light-dark(#fff,#0f1b3d);--ink:light-dark(#0b1f4b,#e8ecf7);--mute:light-dark(#5a6a8c,#9fb0d6);--line:light-dark(#d5dcea,#24345f);--band:#0b1f4b;--acc:#e0115f;--ok:light-dark(#0f7a43,#4fd18b);--okbg:light-dark(#e3f6ea,#0f3a26);--no:light-dark(#b3261e,#ff8a80);--nobg:light-dark(#fdeceb,#3d1414)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+.ov{text-decoration:overline}
+button{font:inherit;cursor:pointer}
+button:focus-visible,label:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--band);color:#fff;padding:20px max(5vw,16px) 18px}
+.top h1{font-size:clamp(24px,4vw,34px)}
+.top p{margin:6px 0 0;color:#c9d6f5;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{min-height:40px;padding:6px 14px;border-radius:20px;border:1px solid #3d5596;background:transparent;color:#fff;font-size:15px}
+.chip[aria-pressed=true]{background:#fff;color:var(--band);border-color:#fff;font-weight:700}
+</style>
+<header class="top">
+  <h1>Práctica de teoría — Matemática Discreta</h1>
+  <p>En cada pregunta hay 5 opciones: 3 son correctas y 2 son incorrectas. Marcá las 3 correctas y tocá "Corregir".</p>
+  <div class="chips" id="chips"></div>
+</header>
+
+<style>
+main{max-width:780px;margin:0 auto;padding:22px max(4vw,14px) 48px}
+.stat{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:15px;color:var(--mute);margin-bottom:8px}
+.stat b{color:var(--ink)}
+.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:18px}
+.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,28px)}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:var(--acc);margin-bottom:6px}
+.card h2{font-size:clamp(19px,2.6vw,23px);margin-bottom:6px}
+.hint{font-size:14px;color:var(--mute);margin:0 0 14px}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1.5px solid var(--line);border-radius:10px;margin-bottom:10px;cursor:pointer;min-height:48px}
+.opt input{width:22px;height:22px;margin:2px 0 0;flex:none;accent-color:var(--band)}
+.opt.sel{border-color:var(--ink)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.bad{border-color:var(--no);background:var(--nobg)}
+.opt .why{display:block;font-size:14px;margin-top:4px;color:var(--mute)}
+.opt .mk{display:block;font-size:13px;font-weight:700;margin-top:4px}
+.opt.ok .mk{color:var(--ok)}.opt.bad .mk{color:var(--no)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.btn{min-height:46px;padding:10px 22px;border-radius:10px;border:0;background:var(--band);color:#fff;font-weight:700}
+:root[data-theme=dark] .btn{background:#e8ecf7;color:#0b1f4b}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .btn{background:#e8ecf7;color:#0b1f4b}}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+.msg{font-size:15px;font-weight:500}
+.res{font-weight:700;font-size:17px;padding:10px 14px;border-radius:10px;margin-top:14px}
+.res.ok{background:var(--okbg);color:var(--ok)}.res.no{background:var(--nobg);color:var(--no)}
+.end{text-align:center}
+.end .big{font:700 clamp(44px,8vw,64px)/1 "Red Hat Display",sans-serif;color:var(--acc);margin:10px 0}
+</style>
+<main>
+  <div class="stat"><span id="pos"></span><span>Puntaje: <b id="sc">0</b> de <b id="tot">0</b> preguntas perfectas</span></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div id="app"></div>
+</main>
+
+<script>
+{
+const Q=[
+// ---------- GRAFOS ----------
+['Grafos','¿Qué afirmaciones son correctas sobre la definición de grafo (simple / no dirigido)?',[
+['Consiste en un conjunto de vértices y un conjunto E de aristas, donde cada arista se asocia con un par no ordenado de vértices.',1],
+['La arista e = (v,w) y la arista e = (w,v) son exactamente la misma arista.',1],
+['Al dibujar un grafo, lo importante es qué vértices se conectan con qué aristas, no el diseño.',1],
+['La longitud de las aristas en el dibujo representa la distancia entre los vértices.',0,'La longitud y la posición no aportan información significativa al modelo.'],
+['La posición relativa de los nodos en el dibujo forma parte de la información del grafo.',0,'Un grafo solo representa los nodos y las conexiones entre ellos.']]],
+['Grafos','Sobre el grado de un vértice:',[
+['El grado de v es la cantidad de aristas que son incidentes sobre v.',1],
+['Si el grafo tiene bucles, cada bucle suma dos unidades al grado del vértice.',1],
+['En un grafo no dirigido, la suma de los grados de todos los vértices es igual al doble de la cantidad de aristas.',1],
+['Cada bucle suma una sola unidad al grado del vértice.',0,'Cada bucle suma DOS unidades.'],
+['La suma de los grados de todos los vértices es igual a la cantidad de aristas.',0,'Es igual al DOBLE: Σ gr(v) = 2·|E|.']]],
+['Grafos','Sobre adyacencia, bucles y grafos regulares:',[
+['Si e = (v,w), se dice que la arista e es incidente sobre v y w.',1],
+['Si e = (v,w), los vértices v y w son adyacentes (o vecinos).',1],
+['Un grafo es regular si todos sus vértices tienen el mismo grado; si ese grado es k, es k-regular.',1],
+['Un bucle es una arista que conecta dos vértices distintos.',0,'Un bucle (o lazo) conecta un vértice consigo mismo.'],
+['Un vértice de grado 0 se llama vértice de articulación.',0,'Un vértice de grado 0 se llama aislado.']]],
+['Grafos','Sobre grafos dirigidos:',[
+['Cada arista relaciona un par ordenado de vértices.',1],
+['La arista (vi,vj) es distinta de la arista (vj,vi).',1],
+['Si hay aristas repetidas, se denomina multigrafo dirigido.',1],
+['Las aristas (v2,v5) y (v5,v2) son la misma arista.',0,'Son distintas: relacionan el mismo par pero con distinta dirección.'],
+['En un grafo dirigido no se distingue grado de entrada y grado de salida.',0,'Se distinguen: gs(v) (salida) y ge(v) (entrada).']]],
+['Grafos','Terminología de caminos. ¿Cuáles son correctas?',[
+['Recorrido: camino que no repite aristas.',1],
+['Circuito: recorrido cerrado.',1],
+['Ciclo: camino cerrado simple.',1],
+['Camino simple: camino que no repite aristas.',0,'Camino simple es el que no repite VÉRTICES (excepto quizás el primero y el último si es cerrado).'],
+['La longitud de un camino es la cantidad de vértices que usa.',0,'La longitud es la cantidad de ARISTAS que usa.']]],
+['Grafos','Más terminología de caminos:',[
+['Un camino wv es cerrado si w = v.',1],
+['La distancia es la longitud del camino más corto.',1],
+['Un camino es una sucesión de vértices tal que cada par de vértices consecutivos está relacionado por una arista.',1],
+['La distancia es la longitud del camino más largo.',0,'Es la longitud del camino más CORTO.'],
+['Un camino es cerrado cuando no repite vértices.',0,'Es cerrado si el primer y el último vértice coinciden.']]],
+['Grafos','Grafo completo Kₙ (n vértices):',[
+['Para todo par de vértices distintos existe una arista que los une.',1],
+['Tiene |E| = n(n−1)/2 aristas.',1],
+['Es (n−1)-regular: gr(vi) = n−1 para todo vértice.',1],
+['Tiene |E| = n(n−1) aristas.',0,'Es n(n−1)/2.'],
+['Es n-regular.',0,'Cada vértice tiene grado n−1, así que es (n−1)-regular.']]],
+['Grafos','Grafo estrella Sₙ:',[
+['Tiene un vértice central y n vértices periféricos.',1],
+['|V| = n + 1 y |E| = n.',1],
+['El vértice central tiene grado n.',1],
+['Los vértices periféricos tienen grado n.',0,'Los periféricos tienen grado 1.'],
+['|V| = n y |E| = n − 1.',0,'|V| = n + 1 y |E| = n.']]],
+['Grafos','Grafo bipartito:',[
+['El conjunto de vértices puede partirse en dos subconjuntos disjuntos V1 y V2, y las aristas unen vértices de V1 con vértices de V2.',1],
+['El bipartito completo K(n1,n2) tiene |E| = n1·n2 aristas.',1],
+['K(n1,n2) tiene |V| = n1 + n2 vértices.',1],
+['K(n1,n2) tiene |E| = n1 + n2 aristas.',0,'Tiene n1·n2 aristas.'],
+['En K(n1,n2), los vértices de V1 tienen grado n1.',0,'Los de V1 tienen grado n2, y los de V2 tienen grado n1.']]],
+['Grafos','Grafos como modelos:',[
+['En el grafo de conocidos las aristas son no dirigidas, porque la relación "se conocen" es simétrica.',1],
+['Un torneo (todos contra todos, sin empates) se representa con un grafo dirigido: la arista A→B indica que A le gana a B.',1],
+['El problema de recorrer cada ruta de Santa Fe una vez y volver a Rosario equivale a preguntar si existe un circuito que pase por todas las aristas.',1],
+['El grafo de conocidos se modela con un grafo dirigido.',0,'Es no dirigido, porque si A conoce a B, B conoce a A.'],
+['El torneo se modela con un grafo no dirigido.',0,'Es dirigido: la dirección indica quién le gana a quién.']]],
+['Grafos','Grafos conexos:',[
+['Un grafo es conexo si para cada par de vértices existe un camino entre ellos.',1],
+['Equivalentemente, es conexo si para cada par de vértices existe un camino simple entre ellos.',1],
+['Un grafo conexo tiene una sola componente conexa, que es el grafo mismo.',1],
+['Un grafo es conexo si cada vértice es adyacente a todos los demás.',0,'Eso define al grafo COMPLETO, no al conexo.'],
+['Un grafo conexo tiene tantas componentes conexas como vértices.',0,'Tiene una sola componente conexa.']]],
+['Grafos','Vértices de articulación:',[
+['Es un vértice tal que, al eliminarlo junto con sus aristas, aumenta la cantidad de componentes conexas.',1],
+['Se caracteriza por ser un vértice intermedio en todos los caminos que conectan a algún par de vértices.',1],
+['En los grafos estrella, el vértice central es de articulación.',1],
+['El grafo completo Kₙ tiene al menos un vértice de articulación.',0,'Kₙ NO tiene vértice de articulación.'],
+['En un grafo estrella, los vértices periféricos son de articulación.',0,'El de articulación es el central.']]],
+['Grafos','Aristas de corte:',[
+['Una arista de corte es aquella que, al eliminarla, aumenta la cantidad de componentes conexas.',1],
+['Una arista es de corte si y sólo si no participa de ningún ciclo.',1],
+['Eliminar una arista que no participa de ningún ciclo aumenta la cantidad de componentes conexas.',1],
+['Una arista es de corte si y sólo si participa de algún ciclo.',0,'Es al revés: es de corte si NO participa de ningún ciclo.'],
+['Al eliminar una arista de corte disminuye la cantidad de componentes conexas.',0,'AUMENTA la cantidad de componentes conexas.']]],
+['Grafos','Recorridos y circuitos eulerianos:',[
+['Un recorrido euleriano pasa por cada arista exactamente una vez.',1],
+['Un circuito euleriano es un recorrido euleriano cerrado.',1],
+['No todo grafo admite un recorrido (circuito) euleriano.',1],
+['Un recorrido euleriano pasa por cada vértice exactamente una vez.',0,'Eso es hamiltoniano. Euleriano es por cada ARISTA.'],
+['Todo grafo conexo admite un circuito euleriano.',0,'Además de conexo, todos los vértices deben tener grado par.']]],
+['Grafos','Condiciones para Euler (grafo o multigrafo sin vértices aislados):',[
+['Admite circuito euleriano si y sólo si es conexo y todos sus vértices tienen grado par.',1],
+['Admite recorrido euleriano (y no circuito) si y sólo si es conexo y tiene exactamente dos vértices de grado impar.',1],
+['Si tiene cuatro vértices de grado impar, no existe recorrido ni circuito euleriano.',1],
+['Admite circuito euleriano si y sólo si es conexo y tiene exactamente dos vértices de grado impar.',0,'Eso es para RECORRIDO. Para circuito, todos los grados deben ser pares.'],
+['Si no pudimos encontrar un recorrido euleriano, eso alcanza para asegurar que no existe.',0,'Que no se encuentre no implica que no exista; las proposiciones son las que permiten asegurarlo.']]],
+['Grafos','Euler en dirigidos y caminos hamiltonianos:',[
+['Un grafo dirigido sin vértices aislados tiene circuito euleriano si y sólo si es conexo y gs(vi) = ge(vi) para cada vértice.',1],
+['Un camino hamiltoniano pasa por cada vértice exactamente una vez.',1],
+['Un ciclo hamiltoniano es un camino hamiltoniano cerrado.',1],
+['Un grafo dirigido tiene circuito euleriano si gs(vi) > ge(vi) en cada vértice.',0,'Tiene que ser gs(vi) = ge(vi).'],
+['Un camino hamiltoniano pasa por cada arista exactamente una vez.',0,'Eso es euleriano. Hamiltoniano es por cada VÉRTICE.']]],
+['Grafos','Condiciones para caminos y ciclos hamiltonianos:',[
+['No existen condiciones necesarias y suficientes para la existencia de un camino (ciclo) hamiltoniano.',1],
+['Si un grafo admite un ciclo hamiltoniano, entonces es conexo y gr(vi) ≥ 2.',1],
+['Un grafo con n ≥ 3 vértices en el que cada vértice tiene gr(vi) ≥ n/2 admite un ciclo hamiltoniano.',1],
+['Un grafo admite ciclo hamiltoniano si y sólo si todos sus vértices tienen grado par.',0,'Esa condición es de Euler. Para Hamilton no hay condición necesaria y suficiente.'],
+['En grafos de gran tamaño es fácil determinar si admiten un ciclo hamiltoniano.',0,'No es fácil determinarlo, sobre todo si el grafo es grande.']]],
+// ---------- REPRESENTACIÓN Y ÁRBOLES ----------
+['Árboles','Representación de grafos con matrices:',[
+['La matriz de adyacencia depende del orden asignado a los vértices; si cambia el orden cambia la matriz, pero la información es la misma.',1],
+['La matriz de adyacencia de un grafo no dirigido es simétrica.',1],
+['El elemento (i,j) de Aᵐ indica la cantidad de caminos de longitud m entre los vértices vi y vj.',1],
+['La matriz de adyacencia de un grafo dirigido es siempre simétrica.',0,'La de un grafo DIRIGIDO es no simétrica.'],
+['Si se cambia el orden de los vértices, cambia la información contenida en la matriz.',0,'Cambia la matriz, pero la información contenida es la misma.']]],
+['Árboles','Matriz de incidencia y grafos planos:',[
+['En la matriz de incidencia de un grafo no dirigido, cada columna tiene dos 1 si no corresponde a un bucle.',1],
+['Teorema de Kuratowski: un grafo es plano si y sólo si no contiene un subgrafo homeomorfo a K5 o a K3,3.',1],
+['Dos grafos son homeomorfos si uno se puede obtener del otro mediante subdivisiones elementales.',1],
+['En la matriz de incidencia, la columna de un bucle tiene dos 1.',0,'En la columna de un bucle hay un solo 1.'],
+['Un grafo es plano si y sólo si contiene un subgrafo homeomorfo a K5 y a K3,3.',0,'Es plano si NO contiene subgrafo homeomorfo a K5 o a K3,3.']]],
+['Árboles','Definición de árbol y bosque:',[
+['Un grafo es un árbol si es conexo y no contiene ciclos.',1],
+['Un árbol no tiene bucles, porque un bucle es un ciclo de longitud 1.',1],
+['Un bosque es un grafo no conexo sin ciclos; cada componente conexa del bosque es un árbol.',1],
+['Un árbol puede tener un bucle siempre que sea conexo.',0,'Un bucle es un ciclo de longitud 1, y el árbol no tiene ciclos.'],
+['Un bosque es un grafo conexo con ciclos.',0,'Un bosque es NO conexo y SIN ciclos.']]],
+['Árboles','Afirmaciones equivalentes a "G es un árbol":',[
+['G es conexo y si se elimina una arista queda un grafo no conexo.',1],
+['Entre dos vértices cualesquiera de G existe un único camino.',1],
+['G es conexo y |V| = |E| + 1.',1],
+['G es conexo y |E| = |V| + 1.',0,'Es al revés: |V| = |E| + 1 (tiene una arista menos que vértices).'],
+['G no tiene ciclos, y al agregar una arista nueva sigue sin tener ciclos.',0,'Al agregar una arista nueva se genera un ciclo.']]],
+['Árboles','Árboles con raíz:',[
+['Un árbol con raíz tiene un nodo v0 (raíz) con ge(v0) = 0, y ge(vi) = 1 para todos los otros nodos.',1],
+['Los nodos con gs(vi) = 0 se denominan hojas; los demás, nodos de ramificación.',1],
+['Si existe una arista dirigida (vi,vj), vi es el padre de vj y vj es el hijo de vi.',1],
+['Las hojas son los nodos con ge(vi) = 0.',0,'Las hojas tienen gs(vi) = 0 (grado de SALIDA cero).'],
+['Si existe la arista (vi,vj), vi es el hijo de vj.',0,'vi es el PADRE de vj.']]],
+['Árboles','Niveles, altura y árboles m-arios:',[
+['En el nivel 0 se encuentra la raíz; la altura es el mayor nivel con nodos.',1],
+['Un árbol con raíz es binario si todos los nodos de ramificación tienen a lo sumo 2 hijos.',1],
+['Un árbol m-ario completo es aquel en el que cada vértice tiene m hijos o ningún hijo.',1],
+['La altura de un árbol con raíz es la cantidad total de nodos.',0,'La altura es el mayor nivel con nodos.'],
+['Un árbol de altura h es balanceado si todas sus hojas están en el nivel h.',0,'Es balanceado si todas sus hojas están en los niveles h o h−1.']]],
+['Árboles','Teoremas sobre árboles m-arios:',[
+['Un árbol m-ario completo con R nodos de ramificación tiene V = m·R + 1 vértices.',1],
+['Un árbol m-ario completo con R nodos de ramificación tiene H = (m−1)·R + 1 hojas.',1],
+['Un árbol m-ario de altura L tiene a lo sumo mᴸ hojas.',1],
+['Un árbol m-ario de altura L tiene a lo sumo Lᵐ hojas.',0,'Es mᴸ (m elevado a la L).'],
+['Un árbol m-ario completo con R nodos de ramificación tiene V = (m−1)·R + 1 vértices.',0,'V = m·R + 1. La fórmula (m−1)·R + 1 es la de las hojas.']]],
+['Árboles','Árboles recubridores:',[
+['Un árbol recubridor es un subgrafo que es un árbol y contiene a todos los vértices del grafo.',1],
+['Si el grafo no es conexo, no admite árbol recubridor.',1],
+['Todo grafo conexo admite un árbol recubridor.',1],
+['Un árbol recubridor de un grafo con 10 vértices debe tener 10 aristas.',0,'Debe tener 9 aristas (10 vértices y 9 aristas).'],
+['Eliminar aristas para cortar ciclos es la forma más eficiente de obtener un árbol recubridor.',0,'Esa estrategia no es eficiente; existen búsqueda en profundidad y búsqueda en ancho.']]],
+['Árboles','Árbol recubridor minimal y algoritmos:',[
+['Búsqueda en profundidad y búsqueda en ancho son algoritmos para obtener árboles recubridores.',1],
+['Kruskal y Prim son algoritmos voraces: en cada paso realizan una elección óptima.',1],
+['En un grafo ponderado, el árbol recubridor minimal es el de peso mínimo.',1],
+['El árbol recubridor maximal es un árbol recubridor de peso mínimo.',0,'El maximal es el de peso MÁXIMO.'],
+['Los árboles que producen Kruskal y Prim no son globalmente óptimos.',0,'Son globalmente óptimos.']]],
+['Árboles','Kruskal y Prim:',[
+['Kruskal inicializa el árbol vacío.',1],
+['Prim inicializa el árbol con la arista de peso mínimo y sus vértices extremos.',1],
+['Ambos agregan aristas que no formen un ciclo al agregarlas.',1],
+['Prim inicializa el árbol vacío.',0,'Prim arranca con la arista de peso mínimo y sus extremos. El que arranca vacío es Kruskal.'],
+['Kruskal puede agregar una arista que forme un ciclo si es la de menor peso.',0,'Se elige la de peso mínimo tal que NO forme un ciclo.']]],
+// ---------- RECURRENCIA ----------
+['Recurrencia','Definición de relación de recurrencia:',[
+['Es una igualdad que relaciona un término de una sucesión con ciertos términos anteriores.',1],
+['El orden es la cantidad de términos anteriores que intervienen.',1],
+['La recurrencia aₙ = aₙ₋₁·aₙ₋₃ tiene orden 3.',1],
+['La recurrencia aₙ = 2aₙ₋₁ + 1 tiene orden 2.',0,'Tiene orden 1: interviene un solo término anterior.'],
+['Si aₙ = aₙ₋₁·aₙ₋₃ se escribe como aₙ₊₁ = aₙ·aₙ₋₂, pasa a ser de orden 2.',0,'Sigue siendo de orden 3: se necesitan aₙ, aₙ₋₁ y aₙ₋₂.']]],
+['Recurrencia','Soluciones de una recurrencia:',[
+['Una solución es una sucesión que verifica la recurrencia, y existen infinitas soluciones.',1],
+['Especificando los primeros k términos (recurrencia de orden k), la solución es única.',1],
+['Las k igualdades aᵢ = Aᵢ se denominan condiciones iniciales.',1],
+['Toda recurrencia tiene una única solución aunque no se den condiciones iniciales.',0,'Sin condiciones iniciales hay infinitas soluciones.'],
+['En una recurrencia de orden 2, alcanza con especificar un solo término para que la solución sea única.',0,'Hay que especificar los dos primeros términos.']]],
+['Recurrencia','Recurrencias lineales con coeficientes constantes (RLCC):',[
+['Tienen la forma aₙ = c₁aₙ₋₁ + … + cₖaₙ₋ₖ + g(n), con cᵢ constantes y g(n) que no depende de los aₙ.',1],
+['Si g(n) = 0, la recurrencia es homogénea.',1],
+['aₙ = n·aₙ₋₁ no es RLCC porque el coeficiente que multiplica a aₙ₋₁ no es constante.',1],
+['aₙ = (aₙ₋₁)² + 1 es una RLCC.',0,'No es RLCC: aparece un término al cuadrado.'],
+['aₙ = aₙ₋₁·aₙ₋₃ es una RLCC homogénea.',0,'No es RLCC: aparecen dos términos multiplicándose.']]],
+['Recurrencia','RLCC homogénea de orden 1: aₙ = c·aₙ₋₁',[
+['La solución general es aₙ = α·cⁿ.',1],
+['Si la condición inicial es a₀ = A, la solución es aₙ = A·cⁿ.',1],
+['Si la sucesión comienza en a₁ = A, la solución es aₙ = A·cⁿ⁻¹.',1],
+['La solución general es aₙ = α + c·n.',0,'Es aₙ = α·cⁿ.'],
+['aₙ₊₁ = (3/5)aₙ se puede despejar correctamente como aₙ = (5/3)aₙ₊₁ para resolverla.',0,'El apunte marca que NO es correcto despejar así.']]],
+['Recurrencia','RLCC homogénea de orden 2: aₙ = c₁aₙ₋₁ + c₂aₙ₋₂',[
+['Se busca una solución de la forma aₙ = rⁿ.',1],
+['La ecuación característica es r² = c₁r + c₂.',1],
+['Si la ecuación característica tiene dos raíces distintas r₁ y r₂, la solución es aₙ = α₁r₁ⁿ + α₂r₂ⁿ.',1],
+['Si tiene una raíz doble r₁, la solución es aₙ = α₁r₁ⁿ + α₂r₁ⁿ.',0,'Con raíz doble es aₙ = (α₁ + n·α₂)·r₁ⁿ.'],
+['Los coeficientes α₁ y α₂ salen de la ecuación característica, sin usar condiciones iniciales.',0,'Se obtienen con las condiciones iniciales.']]],
+['Recurrencia','Raíces dobles, complejas y orden superior:',[
+['Con raíz doble r₁, la solución es aₙ = (α₁ + n·α₂)·r₁ⁿ.',1],
+['Si las raíces son complejas conjugadas, la solución tiene la misma forma: aₙ = α₁r₁ⁿ + α₂r₂ⁿ.',1],
+['En orden k con k raíces distintas, aₙ = α₁r₁ⁿ + … + αₖrₖⁿ, y los αᵢ se determinan con k condiciones iniciales.',1],
+['Si las raíces son complejas, la recurrencia no tiene solución.',0,'Tiene solución, con la misma forma que en raíces distintas.'],
+['En una recurrencia de orden k alcanza con 2 condiciones iniciales.',0,'Se necesitan k condiciones iniciales.']]],
+// ---------- ENTEROS ----------
+['Enteros','Divisibilidad:',[
+['Con a ≠ 0, a es divisor de b (a | b) si existe un entero c tal que b = a·c.',1],
+['El 0 no puede ser divisor de nadie: queda excluido de la definición.',1],
+['Todo número es divisor de 0.',1],
+['El 0 es divisor de cualquier número entero.',0,'El que divide a cualquier entero es 1 (y −1). El 0 no divide a nadie.'],
+['Un número negativo no puede ser divisor (por ejemplo, −4 no divide a 1024).',0,'−4 sí es divisor de 1024.']]],
+['Enteros','Primos y Teorema Fundamental de la Aritmética:',[
+['Un entero p distinto de 1 y −1 es primo si sus únicos divisores son p, −p, 1 y −1.',1],
+['Un número compuesto tiene al menos tres divisores positivos.',1],
+['Todo entero mayor que 1 se escribe como producto de primos de forma única, salvo el orden de los factores.',1],
+['El 1 es primo.',0,'La definición excluye al 1 y al −1.'],
+['El 0 es un número compuesto.',0,'Compuesto es el que no es primo y es distinto de 1, 0 y −1.']]],
+['Enteros','Cantidad de divisores. Si n = p₁^r₁ · p₂^r₂ · … · pₖ^rₖ:',[
+['Todos sus divisores positivos son de la forma p₁^e₁ · … · pₖ^eₖ con 0 ≤ eᵢ ≤ rᵢ.',1],
+['La cantidad de divisores positivos es (r₁+1)·(r₂+1)·…·(rₖ+1).',1],
+['Todos los divisores tienen los mismos factores primos que n, con potencias menores o iguales.',1],
+['La cantidad de divisores es r₁·r₂·…·rₖ.',0,'Es (r₁+1)·(r₂+1)·…·(rₖ+1).'],
+['Un divisor de n puede tener un factor primo que no aparece en la factorización de n.',0,'Los divisores solo tienen los primos de n.']]],
+['Enteros','MCD y MCM:',[
+['Si a y b se factorizan, el mcd se obtiene tomando cada primo con exponente mín(eᵢ, fᵢ).',1],
+['Para enteros positivos a y b: a·b = mcd(a,b)·mcm(a,b).',1],
+['Dos números son coprimos (primos relativos) si su mcd es 1.',1],
+['El mcd se obtiene tomando cada primo con el exponente máximo.',0,'Para el mcd se toma el exponente MÍNIMO.'],
+['mcd(a,b) = a si y sólo si b | a.',0,'Es mcd(a,b) = a si y sólo si a | b.']]],
+['Enteros','Propiedades del MCD:',[
+['mcd(a,b) = mcd(b,a) = mcd(−a,b) = mcd(a,−b) = mcd(−a,−b).',1],
+['mcd(a,b) es un entero positivo que divide a ambos y es el mayor con esa propiedad.',1],
+['mcd(304, 0) = 304, ya que 304 | 0.',1],
+['El mcd entre dos enteros puede ser negativo.',0,'El mcd es un entero positivo.'],
+['mcd(304, 0) = 0.',0,'Es 304, porque 304 divide a 0.']]],
+['Enteros','División entera:',[
+['Dados a y b con b > 0, existen q y r únicos con 0 ≤ r < b tales que a = q·b + r.',1],
+['b es divisor de a si y sólo si el resto de dividir a por b es 0.',1],
+['Al dividir −100 por 7: −100 = (−15)·7 + 5, o sea el resto es 5.',1],
+['El resto de dividir −100 por 7 es −2, porque −100 = −14·7 − 2.',0,'La igualdad es cierta, pero −2 no es resto: el resto debe ser ≥ 0.'],
+['El resto puede ser mayor o igual que el divisor.',0,'El resto es mayor o igual a 0 y MENOR que el divisor.']]],
+['Enteros','Algoritmo de Euclides:',[
+['Si a = q·b + r, entonces mcd(a,b) = mcd(b,r).',1],
+['Se hacen divisiones enteras sucesivas hasta obtener resto 0.',1],
+['El último resto distinto de cero es el mcd(a,b).',1],
+['El mcd es el primer resto que se obtiene.',0,'Es el ÚLTIMO resto distinto de cero.'],
+['El mcd es el último cociente.',0,'Es el último resto distinto de cero.']]],
+['Enteros','Números primos y aplicaciones:',[
+['Hay infinitos números primos.',1],
+['RSA encripta con una clave pública que es producto de dos primos grandes.',1],
+['2¹¹ − 1 = 2047 = 23 × 89 no es primo.',1],
+['Todo número de la forma 2ᵖ − 1 con p primo es primo.',0,'Falso: el contraejemplo es p = 11 (2047 = 23 × 89).'],
+['Factorizar un entero grande requiere pocos recursos computacionales.',0,'Requiere demasiados recursos; en eso se basa la encriptación.']]],
+// ---------- DIOFÁNTICAS ----------
+['Diofánticas','Definición de ecuación diofántica lineal:',[
+['Es de la forma ax + by = c, con a, b, c enteros dados y x, y incógnitas que deben ser enteras.',1],
+['a y b son los coeficientes, y c es el término independiente.',1],
+['Si d divide a a, a b y a c, la ecuación ax + by = c es equivalente a (a/d)x + (b/d)y = c/d.',1],
+['Las incógnitas x e y pueden tomar cualquier valor real.',0,'Deben ser enteras.'],
+['A c se lo llama coeficiente principal.',0,'A c se lo llama término independiente.']]],
+['Diofánticas','Existencia de soluciones:',[
+['ax + by = c tiene solución si y sólo si mcd(a,b) | c.',1],
+['6x − 9y = 8 no tiene solución, porque mcd(6,−9) = 3 no divide a 8.',1],
+['45x + 75y = 40 no tiene solución: aunque 5 divide a 40, mcd(45,75) = 15 no lo divide.',1],
+['Alcanza con que algún divisor común de a y b divida a c para que haya solución.',0,'Tiene que ser el mcd(a,b) el que divida a c.'],
+['42x + 105y = 30 tiene solución.',0,'mcd(42,105) = 21 no divide a 30, así que no tiene.']]],
+['Diofánticas','Cómo obtener las soluciones:',[
+['Dados a y b, existen enteros x e y tales que ax + by = mcd(a,b).',1],
+['Esos x e y se obtienen con Euclides, reemplazando hacia atrás los restos hasta expresar el mcd como combinación lineal de a y b.',1],
+['Si (x₀,y₀) es solución y d = mcd(a,b), también lo son (x₀ + n·b/d , y₀ − n·a/d), con n entero.',1],
+['Las soluciones son (x₀ + n·a/d , y₀ + n·b/d).',0,'Es x₀ + n·b/d  e  y₀ − n·a/d.'],
+['Si la ecuación tiene solución, la solución es única.',0,'Si tiene una, tiene infinitas.']]],
+['Diofánticas','Idea geométrica:',[
+['Si x e y fueran reales, la gráfica de ax + by = c sería una recta.',1],
+['Las soluciones diofánticas son los puntos de esa recta con coordenadas enteras.',1],
+['Para −2x + 5y = 11, todas las soluciones son (2 + 5n , 3 + 2n), con n entero.',1],
+['Las soluciones diofánticas son todos los puntos de la recta.',0,'Solo los de coordenadas enteras.'],
+['Para −2x + 5y = 11, las soluciones son (2 + 2n , 3 + 5n).',0,'Son (2 + 5n , 3 + 2n).']]],
+// ---------- CONGRUENCIAS ----------
+['Congruencias','Definición de congruencia:',[
+['a ≡ b (mod m) si a y b tienen el mismo resto en la división entera por m (m entero positivo).',1],
+['a y b son congruentes módulo m si y sólo si a − b es divisible por m.',1],
+['570 ≡ 30 (mod 54), ya que 570 − 30 = 540 es múltiplo de 54.',1],
+['a ≡ b (mod m) si y sólo si a + b es múltiplo de m.',0,'Es a − b (la resta), no la suma.'],
+['El módulo m puede ser cualquier entero, incluso 0.',0,'m es un entero positivo.']]],
+['Congruencias','Clases de congruencia:',[
+['En la división por m hay m posibles restos: 0, 1, 2, …, m−1.',1],
+['Todo entero pertenece a una y sólo una clase de congruencia módulo m.',1],
+['ℤ se puede particionar en m clases: ℤₘ = {[0], [1], …, [m−1]}.',1],
+['Un entero puede pertenecer a dos clases de congruencia distintas módulo m.',0,'Pertenece a UNA y sólo una.'],
+['ℤₘ tiene m + 1 clases.',0,'Tiene m clases: de [0] a [m−1].']]],
+['Congruencias','Si a ≡ b (mod m) y c ≡ d (mod m), entonces:',[
+['a + c ≡ b + d (mod m): se pueden sumar miembro a miembro.',1],
+['a·c ≡ b·d (mod m): se pueden multiplicar miembro a miembro.',1],
+['aⁿ ≡ bⁿ (mod m).',1],
+['Siempre se pueden dividir ambos miembros de una congruencia por un mismo número.',0,'En general NO se puede dividir (por ej. 4 ≡ 2 mod 2, pero 2 ≢ 1 mod 2).'],
+['Dividiendo 4 ≡ 2 (mod 2) por 2 se obtiene una congruencia válida.',0,'Da 2 ≡ 1 (mod 2), que no es válida.']]],
+['Congruencias','Más propiedades de la congruencia:',[
+['Es transitiva: si a ≡ b y b ≡ c (mod m), entonces a ≡ c (mod m).',1],
+['Un número es congruente a 0 módulo m si y sólo si es múltiplo de m.',1],
+['Si a ≡ b (mod m), c|a, c|b y mcd(c,m) = 1, entonces a/c ≡ b/c (mod m).',1],
+['Un número c es congruente a sí mismo módulo m solo si c < m.',0,'Siempre vale c ≡ c (mod m).'],
+['Si a ≡ b (mod m), entonces a − m no es congruente a b.',0,'Sí lo es: a − m ≡ b (mod m).']]],
+['Congruencias','Inverso módulo m:',[
+['j es inverso de a módulo m si a·j ≡ 1 (mod m).',1],
+['Si j es inverso de a módulo m, entonces a es inverso de j módulo m.',1],
+['a tiene inverso módulo m si y sólo si mcd(a,m) = 1.',1],
+['El 0 tiene inverso módulo 5.',0,'El 0 no tiene inverso.'],
+['3 tiene inverso módulo 9.',0,'mcd(3,9) = 3 ≠ 1; los enteros 0, 3 y 6 no tienen inverso módulo 9.']]],
+['Congruencias','Sobre el inverso (observación y ejemplos):',[
+['Si a tiene inverso módulo m, tiene un único inverso positivo menor que m.',1],
+['Si ese inverso es r, cualquier inverso de a pertenece a la clase [r] en ℤₘ.',1],
+['2 es inverso de 3 módulo 5, y 3 es inverso de 2 módulo 5.',1],
+['Si a tiene inverso módulo m, tiene varios inversos positivos menores que m.',0,'Tiene un ÚNICO inverso positivo menor que m.'],
+['4 no tiene inverso módulo 5.',0,'4·4 = 16 ≡ 1 (mod 5): 4 es inverso de sí mismo.']]],
+['Congruencias','Ecuación lineal en congruencia a·x ≡ b (mod m):',[
+['Tiene solución si y sólo si mcd(a,m) divide a b.',1],
+['Si tiene una solución x₀, tiene infinitas.',1],
+['La solución general es x = x₀ + (m/d)·k, con k entero y d = mcd(a,m).',1],
+['La solución general es x = x₀ + d·k.',0,'Es x = x₀ + (m/d)·k.'],
+['5x ≡ 2 (mod 10) tiene solución.',0,'No tiene: 5x siempre tiene resto 0 o 5 al dividir por 10 (mcd(5,10)=5 no divide a 2).']]],
+['Congruencias','Solución principal:',[
+['Se llama solución principal a la/s solución/es xₚ tal que 0 ≤ xₚ < m.',1],
+['Si mcd(a,m) = 1, existe una única solución principal.',1],
+['Si d = mcd(a,m) > 1 y d divide a b, la ecuación tiene d soluciones principales.',1],
+['Siempre hay una única solución principal.',0,'Si d > 1 hay d soluciones principales.'],
+['8x ≡ 12 (mod 28) tiene una sola solución principal.',0,'mcd(8,28) = 4, tiene 4: xₚ = 5, 12, 19, 26.']]],
+['Congruencias','Cómo resolver a·x ≡ b (mod m):',[
+['Si mcd(a,m) = 1 y j es inverso de a, entonces x₀ = b·j es una solución.',1],
+['Si d = mcd(a,m) divide a b, tiene las mismas soluciones que (a/d)·x ≡ b/d (mod m/d).',1],
+['Otra forma es plantear la ecuación diofántica equivalente a·x − m·y = b.',1],
+['Si d divide a b, equivale a (a/d)·x ≡ b (mod m).',0,'Se dividen a, b y m por d: (a/d)x ≡ b/d (mod m/d).'],
+['La diofántica equivalente es a·x + b·y = m.',0,'Es a·x − m·y = b.']]],
+['Congruencias','Sistemas de congruencias (m₁, …, mₙ coprimos dos a dos):',[
+['El sistema x ≡ aᵢ (mod mᵢ) tiene solución única módulo m = m₁·m₂·…·mₙ.',1],
+['Se define Mᵢ = m/mᵢ, el producto de todos los módulos excepto mᵢ.',1],
+['x = a₁M₁y₁ + … + aₙMₙyₙ es solución, siendo yᵢ solución de Mᵢ·y ≡ 1 (mod mᵢ).',1],
+['Alcanza con que cada módulo sea coprimo con el primero.',0,'Tienen que ser coprimos DOS A DOS.'],
+['La solución es única módulo m₁ + m₂ + … + mₙ.',0,'Es única módulo el PRODUCTO m₁·m₂·…·mₙ.']]],
+['Congruencias','Aplicaciones de congruencias que aparecen en el apunte:',[
+['Funciones de dispersión.',1],
+['Eventos periódicos.',1],
+['Números pseudoaleatorios.',1],
+['Cálculo de árboles recubridores minimales.',0,'Eso es de árboles (Kruskal / Prim).'],
+['Determinar si un grafo admite circuito euleriano.',0,'Eso es de grafos (grados pares).']]],
+// ---------- BOOLE ----------
+['Boole','Definición de álgebra de Boole:',[
+['Es un conjunto B con dos operaciones binarias (+ y ·), una operación unaria (complemento) y dos elementos 0 y 1 que cumplen ciertos axiomas.',1],
+['Una operación binaria toma dos elementos y devuelve uno.',1],
+['En B = {0,1}: 1 + 1 = 1.',1],
+['En B = {0,1}: 1 + 1 = 0.',0,'1 + 1 = 1.'],
+['El complemento es una operación binaria.',0,'Es unaria: se aplica sobre una sola variable.']]],
+['Boole','Axiomas:',[
+['Conmutativa: a + b = b + a  y  a·b = b·a.',1],
+['Elemento neutro: a + 0 = a  y  a·1 = a.',1],
+['Complemento: a + <span class="ov">a</span> = 1  y  a·<span class="ov">a</span> = 0.',1],
+['Elemento neutro: a + 1 = a.',0,'El neutro de la suma es 0 (a + 0 = a). a + 1 = 1 es dominación.'],
+['a·<span class="ov">a</span> = 1.',0,'a·<span class="ov">a</span> = 0 y a + <span class="ov">a</span> = 1.']]],
+['Boole','Ley distributiva. ¿Cuáles valen?',[
+['a·(b + c) = a·b + a·c',1],
+['a + (b·c) = (a + b)·(a + c)',1],
+['(b·c) + a = (b + a)·(c + a)',1],
+['a + (b·c) = a·b + a·c',0,'Es a + (b·c) = (a + b)·(a + c).'],
+['a·(b + c) = (a·b) + c',0,'Es a·(b + c) = a·b + a·c.']]],
+['Boole','Leyes / teoremas:',[
+['Idempotencia: a + a = a  y  a·a = a.',1],
+['Dominación: a + 1 = 1  y  a·0 = 0.',1],
+['Absorción: a + a·b = a  y  a·(a + b) = a.',1],
+['Idempotencia: a·a = 0.',0,'a·a = a.'],
+['Absorción: a·(a + b) = b.',0,'a·(a + b) = a.']]],
+['Boole','Leyes de De Morgan y doble complemento:',[
+['<span class="ov">a + b</span> = <span class="ov">a</span>·<span class="ov">b</span>',1],
+['<span class="ov">a · b</span> = <span class="ov">a</span> + <span class="ov">b</span>',1],
+['El complemento del complemento de a es a.',1],
+['<span class="ov">a + b</span> = <span class="ov">a</span> + <span class="ov">b</span>',0,'Al negar la suma, se transforma en producto: <span class="ov">a</span>·<span class="ov">b</span>.'],
+['<span class="ov">a · b</span> = <span class="ov">a</span>·<span class="ov">b</span>',0,'Al negar el producto, se transforma en suma: <span class="ov">a</span> + <span class="ov">b</span>.']]],
+['Boole','Principio de dualidad:',[
+['La dual se obtiene intercambiando + por ·, · por +, 0 por 1 y 1 por 0.',1],
+['Si s es un teorema del álgebra booleana, su dual también es un teorema.',1],
+['La dual de a + 0 = a es a·1 = a.',1],
+['La dual se obtiene complementando todas las variables.',0,'Se intercambian operaciones y constantes, no se complementan variables.'],
+['La dual de a·(b + 0) es a + (b + 1).',0,'Es a + (b·1).']]],
+['Boole','Compuertas lógicas:',[
+['La suma booleana (+) equivale al operador OR.',1],
+['AND da salida 1 solo si todas las entradas son 1.',1],
+['NOT invierte el valor de la entrada.',1],
+['El producto booleano (·) equivale al operador OR.',0,'El producto equivale a AND.'],
+['OR da salida 1 solo si todas las entradas son 1.',0,'OR da 1 si AL MENOS una entrada es 1.']]],
+['Boole','Circuitos combinatorios:',[
+['Un bit es la unidad mínima de información.',1],
+['Se usan dos niveles de voltaje: alto (1) y bajo (0).',1],
+['Los circuitos combinatorios se pueden construir con compuertas.',1],
+['Cada compuerta produce varias salidas.',0,'Cada compuerta produce una única salida.'],
+['Lo que interesa estudiar es la estructura interna de las compuertas.',0,'No interesa su estructura interna sino su efecto.']]]
+];
+
+const TEMAS=['Todos','Grafos','Árboles','Recurrencia','Enteros','Diofánticas','Congruencias','Boole'];
+const $=id=>document.getElementById(id);
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let tema='Todos',list=[],i=0,score=0,done=0,checked=false;
+
+function start(t){
+  tema=t;
+  list=shuf(Q.filter(q=>t==='Todos'||q[0]===t)).map(q=>({t:q[0],q:q[1],o:shuf(q[2])}));
+  i=0;score=0;done=0;render();chips();
+}
+function chips(){
+  $('chips').innerHTML=TEMAS.map(t=>{
+    const n=t==='Todos'?Q.length:Q.filter(q=>q[0]===t).length;
+    return `<button class="chip" aria-pressed="${t===tema}" data-t="${t}">${t} (${n})</button>`}).join('');
+}
+function stats(){
+  $('sc').textContent=score;$('tot').textContent=done;
+  $('pos').textContent=i<list.length?`Pregunta ${i+1} de ${list.length}`:'Terminaste';
+  $('bar').style.width=(100*done/list.length)+'%';
+}
+function render(){
+  checked=false;stats();
+  if(i>=list.length){
+    const pct=list.length?Math.round(100*score/list.length):0;
+    $('app').innerHTML=`<div class="card end"><h2>¡Terminaste ${tema==='Todos'?'todo':tema}!</h2>
+      <div class="big">${score} / ${list.length}</div>
+      <p>Preguntas con las 3 correctas bien marcadas (${pct}%).</p>
+      <div class="row" style="justify-content:center"><button class="btn" id="again">Empezar de nuevo (otro orden)</button></div></div>`;
+    return;
+  }
+  const c=list[i];
+  $('app').innerHTML=`<div class="card"><span class="tag">${c.t}</span>
+    <h2>${c.q}</h2><p class="hint">Marcá las 3 correctas.</p>
+    <div id="opts">${c.o.map((o,k)=>`<label class="opt" data-k="${k}"><input type="checkbox" data-k="${k}"><span>${o[0]}<span class="mk"></span><span class="why"></span></span></label>`).join('')}</div>
+    <div class="row"><button class="btn" id="go" disabled>Corregir</button><span class="msg" id="msg">Te faltan marcar 3.</span></div>
+    <div id="res"></div></div>`;
+}
+function sel(){return [...document.querySelectorAll('#opts input')].filter(x=>x.checked).map(x=>+x.dataset.k)}
+function upd(){
+  const s=sel(),f=3-s.length;
+  document.querySelectorAll('#opts .opt').forEach(l=>l.classList.toggle('sel',l.querySelector('input').checked));
+  $('go').disabled=s.length!==3;
+  $('msg').textContent=f>0?`Te faltan marcar ${f}.`:f<0?`Marcaste ${-f} de más: son solo 3.`:'Listo, ya podés corregir.';
+}
+function corregir(){
+  const c=list[i],s=sel();checked=true;let bien=0;
+  document.querySelectorAll('#opts .opt').forEach(l=>{
+    const k=+l.dataset.k,o=c.o[k],m=s.includes(k);
+    l.querySelector('input').disabled=true;l.classList.remove('sel');
+    l.classList.add(o[1]?'ok':'bad');
+    l.querySelector('.mk').textContent=o[1]?(m?'Correcta — la marcaste':'Correcta — te faltó marcarla'):(m?'Incorrecta — la marcaste':'Incorrecta — bien que no la marcaste');
+    if(!o[1])l.querySelector('.why').innerHTML=o[2]||'';
+    if(m&&o[1])bien++;
+  });
+  done++;const ok=bien===3;if(ok)score++;
+  $('res').innerHTML=`<div class="res ${ok?'ok':'no'}">${ok?'¡Perfecto! Marcaste las 3 correctas.':`Acertaste ${bien} de 3. Mirá las explicaciones en rojo.`}</div>`;
+  $('go').outerHTML=`<button class="btn" id="next">${i+1<list.length?'Siguiente pregunta':'Ver resultado'}</button>`;
+  $('msg').textContent='';stats();
+}
+document.addEventListener('change',e=>{if(e.target.matches('#opts input')&&!checked)upd()});
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.t)start(t.dataset.t);
+  else if(t.id==='go')corregir();
+  else if(t.id==='next'){i++;render();window.scrollTo({top:0})}
+  else if(t.id==='again')start(tema);
+});
+start('Todos');
+}
+</script>
+</body>
+</html>
