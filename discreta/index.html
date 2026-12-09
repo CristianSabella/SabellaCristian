@@ -471,12 +471,11 @@ const Q=[
 const TEMAS=['Todos','Grafos','Árboles','Recurrencia','Enteros','Diofánticas','Congruencias','Boole'];
 const $=id=>document.getElementById(id);
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-let tema='Todos',list=[],i=0,score=0,done=0,checked=false;
-
+let tema='Todos',list=[],i=0;
 function start(t){
   tema=t;
-  list=shuf(Q.filter(q=>t==='Todos'||q[0]===t)).map(q=>({t:q[0],q:q[1],o:shuf(q[2])}));
-  i=0;score=0;done=0;render();chips();
+  list=shuf(Q.filter(q=>t==='Todos'||q[0]===t)).map(q=>({t:q[0],q:q[1],o:shuf(q[2]),sel:[],checked:false,ok:false}));
+  i=0;render();chips();
 }
 function chips(){
   $('chips').innerHTML=TEMAS.map(t=>{
@@ -484,36 +483,44 @@ function chips(){
     return `<button class="chip" aria-pressed="${t===tema}" data-t="${t}">${t} (${n})</button>`}).join('');
 }
 function stats(){
+  const done=list.filter(c=>c.checked).length,score=list.filter(c=>c.ok).length;
   $('sc').textContent=score;$('tot').textContent=done;
   $('pos').textContent=i<list.length?`Pregunta ${i+1} de ${list.length}`:'Terminaste';
-  $('bar').style.width=(100*done/list.length)+'%';
+  $('bar').style.width=(list.length?100*done/list.length:0)+'%';
 }
 function render(){
-  checked=false;stats();
+  stats();
   if(i>=list.length){
-    const pct=list.length?Math.round(100*score/list.length):0;
+    const score=list.filter(c=>c.ok).length,pct=list.length?Math.round(100*score/list.length):0;
     $('app').innerHTML=`<div class="card end"><h2>¡Terminaste ${tema==='Todos'?'todo':tema}!</h2>
       <div class="big">${score} / ${list.length}</div>
       <p>Preguntas con las 3 correctas bien marcadas (${pct}%).</p>
-      <div class="row" style="justify-content:center"><button class="btn" id="again">Empezar de nuevo (otro orden)</button></div></div>`;
+      <div class="row" style="justify-content:center"><button class="btn alt" id="prev">Volver a la anterior</button><button class="btn" id="again">Empezar de nuevo (otro orden)</button></div></div>`;
     return;
   }
   const c=list[i];
   $('app').innerHTML=`<div class="card"><span class="tag">${c.t}</span>
     <h2>${c.q}</h2><p class="hint">Marcá las 3 correctas.</p>
-    <div id="opts">${c.o.map((o,k)=>`<label class="opt" data-k="${k}"><input type="checkbox" data-k="${k}"><span>${o[0]}<span class="mk"></span><span class="why"></span></span></label>`).join('')}</div>
-    <div class="row"><button class="btn" id="go" disabled>Corregir</button><span class="msg" id="msg">Te faltan marcar 3.</span></div>
+    <div id="opts">${c.o.map((o,k)=>`<label class="opt" data-k="${k}"><input type="checkbox" data-k="${k}" ${c.sel.includes(k)?'checked':''}><span>${o[0]}<span class="mk"></span><span class="why"></span></span></label>`).join('')}</div>
+    <div class="row" id="acts"></div>
     <div id="res"></div></div>`;
+  if(c.checked)showCheck();else{acts();upd()}
+}
+function acts(){
+  const c=list[i],last=i+1>=list.length;
+  $('acts').innerHTML=(i>0?`<button class="btn alt" id="prev">Anterior</button>`:'')+
+    (c.checked?(c.ok?'':`<button class="btn alt" id="retry">Corregir mi respuesta</button>`)+`<button class="btn" id="next">${last?'Ver resultado':'Siguiente pregunta'}</button>`
+    :`<button class="btn" id="go" disabled>Corregir</button><button class="btn alt" id="skip">${last?'Ver resultado':'Saltear'}</button><span class="msg" id="msg"></span>`);
 }
 function sel(){return [...document.querySelectorAll('#opts input')].filter(x=>x.checked).map(x=>+x.dataset.k)}
 function upd(){
-  const s=sel(),f=3-s.length;
+  const s=sel(),f=3-s.length;list[i].sel=s;
   document.querySelectorAll('#opts .opt').forEach(l=>l.classList.toggle('sel',l.querySelector('input').checked));
   $('go').disabled=s.length!==3;
   $('msg').textContent=f>0?`Te faltan marcar ${f}.`:f<0?`Marcaste ${-f} de más: son solo 3.`:'Listo, ya podés corregir.';
 }
-function corregir(){
-  const c=list[i],s=sel();checked=true;let bien=0;
+function showCheck(){
+  const c=list[i],s=c.sel;let bien=0;
   document.querySelectorAll('#opts .opt').forEach(l=>{
     const k=+l.dataset.k,o=c.o[k],m=s.includes(k);
     l.querySelector('input').disabled=true;l.classList.remove('sel');
@@ -522,17 +529,22 @@ function corregir(){
     if(!o[1])l.querySelector('.why').innerHTML=o[2]||'';
     if(m&&o[1])bien++;
   });
-  done++;const ok=bien===3;if(ok)score++;
-  $('res').innerHTML=`<div class="res ${ok?'ok':'no'}">${ok?'¡Perfecto! Marcaste las 3 correctas.':`Acertaste ${bien} de 3. Mirá las explicaciones en rojo.`}</div>`;
-  $('go').outerHTML=`<button class="btn" id="next">${i+1<list.length?'Siguiente pregunta':'Ver resultado'}</button>`;
-  $('msg').textContent='';stats();
+  $('res').innerHTML=`<div class="res ${c.ok?'ok':'no'}">${c.ok?'¡Perfecto! Marcaste las 3 correctas.':`Acertaste ${bien} de 3. Mirá las explicaciones y, si querés, tocá "Corregir mi respuesta" para volver a intentarlo.`}</div>`;
+  acts();stats();
 }
-document.addEventListener('change',e=>{if(e.target.matches('#opts input')&&!checked)upd()});
+function corregir(){
+  const c=list[i];c.sel=sel();c.checked=true;
+  c.ok=c.sel.filter(k=>c.o[k][1]).length===3;
+  showCheck();
+}
+document.addEventListener('change',e=>{if(e.target.matches('#opts input')&&!list[i].checked)upd()});
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.dataset.t)start(t.dataset.t);
   else if(t.id==='go')corregir();
-  else if(t.id==='next'){i++;render();window.scrollTo({top:0})}
+  else if(t.id==='next'||t.id==='skip'){i++;render();window.scrollTo({top:0})}
+  else if(t.id==='prev'){i=Math.max(0,i-1);render();window.scrollTo({top:0})}
+  else if(t.id==='retry'){const c=list[i];c.checked=false;c.ok=false;c.sel=[];render()}
   else if(t.id==='again'||t.id==='reset'){start(tema);window.scrollTo({top:0})}
 });
 start('Todos');
