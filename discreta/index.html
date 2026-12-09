@@ -509,7 +509,7 @@ function render(){
 function acts(){
   const c=list[i],last=i+1>=list.length;
   $('acts').innerHTML=(i>0?`<button class="btn alt" id="prev">Anterior</button>`:'')+
-    (c.checked?(c.ok?'':`<button class="btn alt" id="retry">Corregir mi respuesta</button>`)+`<button class="btn" id="next">${last?'Ver resultado':'Siguiente pregunta'}</button>`
+    (c.checked?(c.ok?'':`<button class="btn" id="retry">Arreglar mi respuesta</button>`)+`<button class="btn${c.ok?'':' alt'}" id="next">${last?'Ver resultado':'Siguiente pregunta'}</button>`
     :`<button class="btn" id="go">Corregir</button><button class="btn alt" id="skip">${last?'Ver resultado':'Saltear'}</button><span class="msg" id="msg"></span>`);
 }
 function sel(){return [...document.querySelectorAll('#opts input')].filter(x=>x.checked).map(x=>+x.dataset.k)}
@@ -528,7 +528,7 @@ function showCheck(){
     if(!o[1])l.querySelector('.why').innerHTML=o[2]||'';
     if(m&&o[1])bien++;
   });
-  $('res').innerHTML=`<div class="res ${c.ok?'ok':'no'}">${c.ok?'¡Perfecto! Marcaste las 3 correctas.':`Acertaste ${bien} de 3. Mirá las explicaciones y, si querés, tocá "Corregir mi respuesta" para volver a intentarlo.`}</div>`;
+  $('res').innerHTML=`<div class="res ${c.ok?'ok':'no'}">${c.ok?'¡Perfecto! Marcaste las 3 correctas.':`Acertaste ${bien} de 3. Mirá las explicaciones y, si querés, tocá "Arreglar mi respuesta": quedan marcadas las que elegiste, cambiás la que estaba mal y corregís de nuevo.`}</div>`;
   acts();stats();
 }
 function corregir(){
@@ -543,7 +543,7 @@ document.addEventListener('click',e=>{
   else if(t.id==='go'){const n=sel().length;if(n===3)corregir();else{const m=$('msg');m.textContent=n<3?`Primero marcá ${3-n} más: tienen que ser 3.`:`Marcaste ${n-3} de más: tienen que ser 3.`;m.style.color='var(--acc)'}}
   else if(t.id==='next'||t.id==='skip'){i++;render();window.scrollTo({top:0})}
   else if(t.id==='prev'){i=Math.max(0,i-1);render();window.scrollTo({top:0})}
-  else if(t.id==='retry'){const c=list[i];c.checked=false;c.ok=false;c.sel=[];render()}
+  else if(t.id==='retry'){const c=list[i];c.checked=false;c.ok=false;render()}
   else if(t.id==='again'||t.id==='reset'){start(tema);window.scrollTo({top:0})}
 });
 start('Todos');
