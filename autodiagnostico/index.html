@@ -1,0 +1,2545 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autodiagnóstico — HTML y CSS</title>
+    <style>
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+:root {
+    --ink: #1a202c;
+    --muted: #4a5568;
+    --paper: #f7fafc;
+    --card: #ffffff;
+    --line: #e2e8f0;
+    --accent: #2b6cb0;
+    --accent-soft: #ebf8ff;
+    --alert: #c53030;
+    --alert-soft: #fff5f5;
+    --ok: #276749;
+    --ok-soft: #c6f6d5;
+    --warn: #c05621;
+    --warn-soft: #feebc8;
+    --radius: 12px;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background-color: var(--paper);
+    line-height: 1.6;
+}
+
+a {
+    color: var(--accent);
+}
+
+code {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.92em;
+    background: #edf2f7;
+    padding: 0.1em 0.35em;
+    border-radius: 4px;
+}
+
+.site-header {
+    background: linear-gradient(160deg, #234e52 0%, #2b6cb0 65%);
+    color: #fff;
+    padding: 2rem 5% 2.25rem;
+}
+
+.header-bar {
+    width: 90%;
+    max-width: 880px;
+    margin: 0 auto;
+}
+
+.eyebrow {
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    opacity: 0.85;
+    margin: 0 0 0.5rem;
+}
+
+.site-header h1 {
+    margin: 0 0 0.75rem;
+    line-height: 1.15;
+    font-size: 2rem;
+}
+
+.header-lead {
+    margin: 0;
+    max-width: 44rem;
+    font-size: 1.05rem;
+    opacity: 0.95;
+}
+
+main {
+    width: 90%;
+    max-width: 880px;
+    margin: 1.5rem auto 3rem;
+}
+
+.panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1.5rem 1.35rem;
+}
+
+.oculto {
+    display: none;
+}
+
+.resumen-lista {
+    padding-left: 1.15rem;
+}
+
+.resumen-lista li {
+    margin-bottom: 0.45rem;
+}
+
+.filtros {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 1rem;
+    margin: 1.25rem 0;
+}
+
+.filtros legend {
+    padding: 0 0.4rem;
+    font-weight: 700;
+}
+
+.filtros label {
+    display: block;
+    margin-top: 0.75rem;
+    font-weight: 600;
+}
+
+.filtros select,
+.campo-completar {
+    display: block;
+    width: 100%;
+    margin-top: 0.35rem;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid #cbd5e0;
+    border-radius: 8px;
+    font: inherit;
+}
+
+.ayuda {
+    color: var(--muted);
+    font-size: 0.95rem;
+}
+
+.boton {
+    display: inline-block;
+    background-color: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 0.7rem 1.2rem;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.boton:hover,
+.boton:focus {
+    filter: brightness(1.08);
+}
+
+.boton:focus {
+    outline: 3px solid #90cdf4;
+    outline-offset: 2px;
+}
+
+.boton:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    filter: none;
+}
+
+.boton-secundario {
+    background: #edf2f7;
+    color: var(--ink);
+}
+
+.boton-acento {
+    background: #234e52;
+}
+
+.quiz-meta {
+    margin-bottom: 1rem;
+}
+
+#progreso-texto {
+    margin: 0 0 0.4rem;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.barra {
+    height: 8px;
+    background: #edf2f7;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.barra-lleno {
+    height: 100%;
+    width: 0;
+    background: var(--accent);
+}
+
+.tarjeta-pregunta h2 {
+    margin: 0.35rem 0 0.85rem;
+    font-size: 1.2rem;
+    line-height: 1.35;
+}
+
+.etiquetas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.75rem;
+}
+
+.badge {
+    display: inline-block;
+    border-radius: 999px;
+    padding: 0.15rem 0.6rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+}
+
+.badge-bajo {
+    background: var(--ok-soft);
+    color: var(--ok);
+}
+
+.badge-medio {
+    background: var(--warn-soft);
+    color: var(--warn);
+}
+
+.badge-html {
+    background: #ebf8ff;
+    color: #2b6cb0;
+}
+
+.badge-css {
+    background: #e9d8fd;
+    color: #553c9a;
+}
+
+.badge-box {
+    background: #e6fffa;
+    color: #234e52;
+}
+
+.badge-tipo,
+.badge-enfoque {
+    background: #edf2f7;
+    color: #2d3748;
+}
+
+pre {
+    background: #1a202c;
+    color: #e2e8f0;
+    padding: 1rem 1.1rem;
+    border-radius: 10px;
+    overflow-x: auto;
+}
+
+pre code {
+    background: transparent;
+    color: inherit;
+    padding: 0;
+}
+
+.opciones {
+    display: grid;
+    gap: 0.55rem;
+}
+
+.opcion {
+    display: flex;
+    gap: 0.65rem;
+    align-items: flex-start;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 0.7rem 0.8rem;
+    cursor: pointer;
+    background: #fff;
+}
+
+.opcion:hover,
+.opcion:focus-within {
+    border-color: #90cdf4;
+    background: var(--accent-soft);
+}
+
+.opcion.correcta {
+    border-color: #38a169;
+    background: var(--ok-soft);
+}
+
+.opcion.incorrecta {
+    border-color: #e53e3e;
+    background: var(--alert-soft);
+}
+
+.acciones,
+.acciones-final {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.15rem;
+}
+
+.acciones-final {
+    padding-top: 0.4rem;
+}
+
+.feedback {
+    margin: 1rem 0 0;
+    padding: 0.85rem 1rem;
+    border-radius: 10px;
+}
+
+.feedback.ok {
+    background: var(--ok-soft);
+    color: var(--ok);
+}
+
+.feedback.mal {
+    background: var(--alert-soft);
+    color: var(--alert);
+}
+
+.puntaje {
+    font-size: 1.35rem;
+    font-weight: 700;
+}
+
+.desglose {
+    display: grid;
+    gap: 0.7rem;
+    margin: 1rem 0 1.4rem;
+}
+
+.ficha-desglose {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 0.8rem 1rem;
+    background: #fff;
+}
+
+.ficha-desglose strong {
+    display: block;
+}
+
+.revision {
+    margin-top: 1.75rem;
+}
+
+.item-revision {
+    border-top: 1px solid var(--line);
+    padding: 1rem 0.9rem;
+    margin-top: 0.6rem;
+    border-radius: 10px;
+}
+
+.item-revision.es-incorrecta {
+    border: 1px solid #e53e3e;
+    border-left: 6px solid #e53e3e;
+    background: var(--alert-soft);
+}
+
+.item-revision.es-correcta {
+    border: 1px solid #38a169;
+    border-left: 6px solid #38a169;
+    background: var(--ok-soft);
+}
+
+.resultado-chip {
+    display: inline-block;
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.85rem;
+}
+
+.resultado-chip.mal {
+    background: #e53e3e;
+    color: #fff;
+}
+
+.resultado-chip.ok {
+    background: #276749;
+    color: #fff;
+}
+
+.correcta-esperada {
+    color: #276749;
+    font-weight: 600;
+}
+
+.item-revision h3 {
+    margin: 0.4rem 0 0.5rem;
+    font-size: 1.05rem;
+}
+
+.tu-respuesta {
+    margin: 0.25rem 0;
+}
+
+.explicacion {
+    margin: 0.4rem 0 0;
+    color: var(--muted);
+}
+
+footer {
+    width: 90%;
+    max-width: 880px;
+    margin: 0 auto 2rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+@media (min-width: 768px) {
+    .site-header h1 {
+        font-size: 2.25rem;
+    }
+
+    .panel {
+        padding: 1.75rem 1.75rem;
+    }
+
+    .filtros {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+
+    .filtros legend {
+        grid-column: 1 / -1;
+    }
+
+    .filtros label {
+        margin-top: 0;
+    }
+}
+
+</style>
+</head>
+<body>
+    <header class="site-header">
+        <div class="header-bar">
+            <p class="eyebrow">Introducción a la Programación Web · Unidad 2–3</p>
+            <h1>Autodiagnóstico de teoría</h1>
+            <p class="header-lead">
+                Cuestionario de autoevaluación: multiple choice, verdadero/falso y completar la frase.
+                Cubre HTML, selectores y cascada de CSS, y propiedades de estilo y presentación.
+            </p>
+        </div>
+    </header>
+
+    <main>
+        <section id="pantalla-inicio" class="panel" aria-labelledby="titulo-inicio">
+            <h2 id="titulo-inicio">Antes de empezar</h2>
+            <p>
+                Son <strong>215 preguntas</strong> basadas 100% en los apuntes (Presentaciones 1 a 5) y en las páginas de mclibre.
+                <strong>54</strong> son de nivel bajo y <strong>161</strong> de nivel medio-alto.
+                Cada consigna lleva etiquetas de nivel, tema, tipo y enfoque.
+            </p>
+            <ul class="resumen-lista">
+                <li><span class="badge badge-html">HTML</span> estructura, atributos, formato, tablas, listas, semántica, colores, enlaces, imágenes y validación</li>
+                <li><span class="badge badge-css">CSS</span> selectores, pseudo-clases/elementos, cascada y especificidad</li>
+                <li><span class="badge badge-box">Estilos y presentación</span> propiedades como <code>color</code>, <code>font-family</code>, <code>text-align</code>, <code>border</code> y <code>padding</code></li>
+            </ul>
+            <fieldset class="filtros">
+                <legend>Filtrar el recorrido (opcional)</legend>
+                <label>
+                    Tema
+                    <select id="filtro-tema">
+                        <option value="todos">Todos los temas</option>
+                        <option value="html">Solo HTML</option>
+                        <option value="css">Solo CSS</option>
+                        <option value="estilo">Solo estilos y presentación</option>
+                    </select>
+                </label>
+                <label>
+                    Nivel
+                    <select id="filtro-nivel">
+                        <option value="todos">Todos los niveles</option>
+                        <option value="bajo">Solo nivel bajo</option>
+                        <option value="medio-alto">Solo nivel medio-alto</option>
+                    </select>
+                </label>
+            </fieldset>
+            <p class="ayuda">Podés avanzar, volver atrás y corregir al final. Las respuestas no se envían a ningún servidor.</p>
+            <button type="button" class="boton" id="btn-comenzar">Comenzar autodiagnóstico</button>
+        </section>
+
+        <section id="pantalla-quiz" class="panel oculto" aria-labelledby="titulo-pregunta">
+            <div class="quiz-meta">
+                <p id="progreso-texto">Pregunta 1</p>
+                <div class="barra" aria-hidden="true">
+                    <div id="barra-progreso" class="barra-lleno"></div>
+                </div>
+            </div>
+
+            <article class="tarjeta-pregunta">
+                <div id="etiquetas" class="etiquetas" aria-label="Etiquetas de la pregunta"></div>
+                <h2 id="titulo-pregunta">Pregunta</h2>
+                <pre id="bloque-codigo" class="oculto"><code></code></pre>
+                <div id="zona-respuesta"></div>
+                <p id="feedback" class="feedback oculto" role="status"></p>
+            </article>
+
+            <div class="acciones">
+                <button type="button" class="boton boton-secundario" id="btn-anterior">Anterior</button>
+                <button type="button" class="boton boton-secundario" id="btn-comprobar">Comprobar esta</button>
+                <button type="button" class="boton" id="btn-siguiente">Siguiente</button>
+            </div>
+            <div class="acciones-final">
+                <button type="button" class="boton boton-acento" id="btn-corregir">Corregir todo el cuestionario</button>
+            </div>
+        </section>
+
+        <section id="pantalla-resultado" class="panel oculto" aria-labelledby="titulo-resultado">
+            <h2 id="titulo-resultado">Resultado del autodiagnóstico</h2>
+            <p id="puntaje-general" class="puntaje"></p>
+            <div id="desglose" class="desglose"></div>
+            <div class="acciones">
+                <button type="button" class="boton" id="btn-revisar">Revisar respuestas</button>
+                <button type="button" class="boton boton-secundario" id="btn-reiniciar">Volver a empezar</button>
+            </div>
+            <div id="revision" class="revision"></div>
+        </section>
+    </main>
+
+    <footer>
+        <p>Material de práctica · Introducción a la Programación Web</p>
+    </footer>
+
+    <script>
+const PREGUNTAS = [
+    /* ============================================================
+       BLOQUE 1 — HTML: introducción y estructura (Presentación 1)
+       ============================================================ */
+    {
+        id: 1, tema: "html", nivel: "bajo", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Qué significan las siglas HTML?",
+        opciones: ["Hyper Text Markup Language", "High Tech Modern Language", "Home Tool Markup Language", "Hyperlink Text Management Logic"],
+        correcta: 0, aceptadas: null,
+        explicacion: "HTML son las siglas de Hyper Text Markup Language."
+    },
+    {
+        id: 2, tema: "html", nivel: "bajo", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Para qué sirve HTML?",
+        opciones: ["Es el lenguaje de marcado estándar para crear páginas web", "Es un lenguaje para consultar bases de datos", "Es un sistema operativo para servidores", "Es un programa para editar imágenes"],
+        correcta: 0, aceptadas: null,
+        explicacion: "HTML es el lenguaje de marcado estándar para crear páginas web."
+    },
+    {
+        id: 3, tema: "html", nivel: "bajo", tipo: "tf", enfoque: "teoria",
+        enunciado: "HTML describe la estructura de una página web.",
+        opciones: ["Verdadero", "Falso"],
+        correcta: 0, aceptadas: null,
+        explicacion: "HTML describe la estructura de una página web."
+    },
+    {
+        id: 4, tema: "html", nivel: "bajo", tipo: "fill", enfoque: "teoria",
+        enunciado: "HTML consta de una serie de ______.",
+        opciones: null, correcta: null,
+        aceptadas: ["elementos", "elemento"],
+        explicacion: "HTML consta de una serie de elementos."
+    },
+    {
+        id: 5, tema: "html", nivel: "bajo", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Qué hacen los elementos HTML?",
+        opciones: ["Le dicen al navegador cómo mostrar el contenido", "Ejecutan cálculos matemáticos", "Comprimen las imágenes de la página", "Conectan la página con la base de datos"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Los elementos HTML le dicen al navegador cómo mostrar el contenido, y etiquetan partes de contenido como \"esto es un encabezado\", \"esto es un párrafo\", \"esto es un enlace\", etc."
+    },
+    {
+        id: 6, tema: "html", nivel: "bajo", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Con qué declaración deben comenzar todos los documentos HTML?",
+        codigo: null,
+        opciones: ["<!DOCTYPE html>", "<html start>", "<begin>", "<doc html>"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Todos los documentos HTML deben comenzar con la declaración de tipo de documento <!DOCTYPE html>, que define el tipo de documento."
+    },
+    {
+        id: 7, tema: "html", nivel: "bajo", tipo: "fill", enfoque: "teoria",
+        enunciado: "El documento HTML en sí comienza con <html> y termina con ______.",
+        opciones: null, correcta: null,
+        aceptadas: ["</html>", "html", "la etiqueta </html>"],
+        explicacion: "El documento HTML en sí comienza con <html> y termina con </html>."
+    },
+    {
+        id: 8, tema: "html", nivel: "bajo", tipo: "fill", enfoque: "teoria",
+        enunciado: "La parte visible del documento HTML está entre <body> y ______.",
+        opciones: null, correcta: null,
+        aceptadas: ["</body>", "body", "la etiqueta </body>"],
+        explicacion: "La parte visible del documento HTML está entre <body> y </body>."
+    },
+    {
+        id: 9, tema: "html", nivel: "bajo", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Con qué etiquetas se definen los encabezados HTML?",
+        opciones: ["Con las etiquetas <h1> a <h6>", "Con las etiquetas <head1> a <head6>", "Con la etiqueta <title>", "Con las etiquetas <t1> a <t6>"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Los encabezados HTML se definen con las etiquetas <h1> a <h6>."
+    },
+    {
+        id: 10, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "Entre <code>&lt;h1&gt;</code> y <code>&lt;h6&gt;</code>, ¿cuál define el encabezado más importante?",
+        opciones: ["<h6>", "<h1>", "Todos tienen la misma importancia", "<h3>, que es el del medio"],
+        correcta: 1, aceptadas: null,
+        explicacion: "<h1> define el encabezado más importante y <h6> define el encabezado menos importante."
+    },
+    {
+        id: 11, tema: "html", nivel: "bajo", tipo: "fill", enfoque: "teoria",
+        enunciado: "Los párrafos HTML se definen con la etiqueta ______.",
+        opciones: null, correcta: null,
+        aceptadas: ["p", "<p>", "<p></p>", "la etiqueta p"],
+        explicacion: "Los párrafos HTML se definen con la etiqueta <p>."
+    },
+    {
+        id: 12, tema: "html", nivel: "bajo", tipo: "fill", enfoque: "teoria",
+        enunciado: "Los enlaces HTML se definen con la etiqueta ______.",
+        opciones: null, correcta: null,
+        aceptadas: ["a", "<a>", "<a></a>", "la etiqueta a"],
+        explicacion: "Los enlaces HTML se definen con la etiqueta <a>."
+    },
+    {
+        id: 13, tema: "html", nivel: "bajo", tipo: "fill", enfoque: "teoria",
+        enunciado: "Las imágenes HTML se definen con la etiqueta ______.",
+        opciones: null, correcta: null,
+        aceptadas: ["img", "<img>", "la etiqueta img"],
+        explicacion: "Las imágenes HTML se definen con la etiqueta <img>. El archivo de origen (src), el texto alternativo (alt), el ancho (width) y el alto (height) se ofrecen como atributos."
+    },
+    {
+        id: 14, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "En la etiqueta <code>&lt;img&gt;</code>, ¿qué atributos se ofrecen según los apuntes?",
+        opciones: ["src, alt, width y height", "color, size y font", "href y target", "id, class y style únicamente"],
+        correcta: 0, aceptadas: null,
+        explicacion: "En la etiqueta <img>, el archivo de origen (src), el texto alternativo (alt), el ancho (width) y el alto (height) se ofrecen como atributos."
+    },
+    {
+        id: 15, tema: "html", nivel: "bajo", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Cómo se denominan los elementos HTML sin contenido?",
+        opciones: ["Elementos vacíos", "Elementos ocultos", "Elementos nulos", "Elementos cerrados"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Los elementos HTML sin contenido se denominan elementos vacíos."
+    },
+    {
+        id: 16, tema: "html", nivel: "medio-alto", tipo: "tf", enfoque: "teoria",
+        enunciado: "La etiqueta <code>&lt;br&gt;</code> define un salto de línea y es un elemento vacío sin etiqueta de cierre.",
+        opciones: ["Verdadero", "Falso"],
+        correcta: 0, aceptadas: null,
+        explicacion: "La etiqueta <br> define un salto de línea y es un elemento vacío sin una etiqueta de cierre."
+    },
+    {
+        id: 17, tema: "html", nivel: "medio-alto", tipo: "tf", enfoque: "teoria",
+        enunciado: "HTML distingue entre mayúsculas y minúsculas, por lo que <code>&lt;P&gt;</code> y <code>&lt;p&gt;</code> son etiquetas distintas.",
+        opciones: ["Verdadero", "Falso"],
+        correcta: 1, aceptadas: null,
+        explicacion: "Es falso. HTML no distingue entre mayúsculas y minúsculas: <P> significa lo mismo que <p>."
+    },
+    {
+        id: 18, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "Respecto a mayúsculas y minúsculas en las etiquetas, ¿qué postura tiene el W3C?",
+        opciones: ["Recomienda minúsculas en HTML y las exige en documentos más estrictos como XHTML", "Exige mayúsculas siempre", "Prohíbe las minúsculas", "No tiene ninguna recomendación al respecto"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El estándar HTML no requiere etiquetas en minúsculas, pero el W3C recomienda minúsculas en HTML y exige minúsculas para tipos de documentos más estrictos como XHTML."
+    },
+    {
+        id: 19, tema: "html", nivel: "bajo", tipo: "tf", enfoque: "teoria",
+        enunciado: "Los atributos HTML proporcionan información adicional sobre los elementos HTML.",
+        opciones: ["Verdadero", "Falso"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Los atributos HTML proporcionan información adicional sobre los elementos HTML."
+    },
+    {
+        id: 20, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Dónde se especifican siempre los atributos HTML?",
+        opciones: ["En la etiqueta de inicio", "En la etiqueta de cierre", "En el <head> del documento", "En un archivo aparte"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Los atributos siempre se especifican en la etiqueta de inicio, y generalmente vienen en pares de nombre / valor como: nombre=\"valor\"."
+    },
+    {
+        id: 21, tema: "html", nivel: "medio-alto", tipo: "fill", enfoque: "teoria",
+        enunciado: "Los atributos generalmente vienen en pares de nombre / ______, como nombre=\"valor\".",
+        opciones: null, correcta: null,
+        aceptadas: ["valor", "value"],
+        explicacion: "Los atributos generalmente vienen en pares de nombre / valor como: nombre=\"valor\"."
+    },
+    /* ============================================================
+       BLOQUE 2 — HTML: atributos href/src/alt/style/lang/title y
+       elementos hr, br, pre, espacios (Presentaciones 1 y 2)
+       ============================================================ */
+    {
+        id: 22, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Qué especifica el atributo <code>href</code> en la etiqueta <code>&lt;a&gt;</code>?",
+        opciones: ["La URL de la página a la que va el enlace", "El color del enlace", "El tamaño del texto del enlace", "El idioma del enlace"],
+        correcta: 0, aceptadas: null,
+        explicacion: "La etiqueta <a> define un hipervínculo. El atributo href especifica la URL de la página a la que va el enlace."
+    },
+    {
+        id: 23, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Cuál es el atributo más importante del elemento <code>&lt;a&gt;</code>?",
+        opciones: ["href", "src", "alt", "title"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El atributo más importante del elemento <a> es el atributo href, que indica el destino del enlace."
+    },
+    {
+        id: 24, tema: "html", nivel: "bajo", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Qué especifica el atributo <code>src</code> de la etiqueta <code>&lt;img&gt;</code>?",
+        opciones: ["La ruta a la imagen que se muestra", "El texto alternativo de la imagen", "El ancho de la imagen", "El borde de la imagen"],
+        correcta: 0, aceptadas: null,
+        explicacion: "La etiqueta <img> se utiliza para incrustar una imagen en una página HTML. El atributo src especifica la ruta a la imagen que se muestra."
+    },
+    {
+        id: 25, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Para qué sirve el atributo <code>alt</code> de la etiqueta <code>&lt;img&gt;</code>?",
+        opciones: ["Especifica un texto alternativo para la imagen si por alguna razón no se puede mostrar", "Define el ancho de la imagen", "Establece un enlace al hacer clic en la imagen", "Cambia el color de fondo de la imagen"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El atributo alt requerido para la etiqueta <img> especifica un texto alternativo para una imagen, si la imagen por alguna razón no se puede mostrar."
+    },
+    {
+        id: 26, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "Según los apuntes, ¿en cuál de estos casos actúa el texto del atributo <code>alt</code>?",
+        opciones: ["Conexión lenta, error en el atributo src, o uso de un lector de pantalla", "Solo cuando el usuario hace clic en la imagen", "Solo cuando la imagen es animada", "Únicamente cuando se imprime la página"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El texto alternativo actúa cuando la imagen no se puede mostrar; esto puede deberse a una conexión lenta, a un error en el atributo src o si el usuario utiliza un lector de pantalla."
+    },
+    {
+        id: 27, tema: "html", nivel: "bajo", tipo: "tf", enfoque: "teoria",
+        enunciado: "El atributo <code>style</code> se usa para agregar estilos a un elemento, como color, fuente, tamaño y más.",
+        opciones: ["Verdadero", "Falso"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El atributo style se usa para agregar estilos a un elemento, como color, fuente, tamaño y más."
+    },
+    {
+        id: 28, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Dónde debe incluirse el atributo <code>lang</code> y para qué?",
+        opciones: ["Dentro de la etiqueta <html>, para declarar el idioma de la página web", "Dentro de <body>, para traducir el texto", "Dentro de <title>, para nombrar la pestaña", "Dentro de <img>, para el idioma de la imagen"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Siempre debe incluir el atributo lang dentro de la etiqueta <html>, para declarar el idioma de la página web. Esto está destinado a ayudar a los motores de búsqueda y navegadores."
+    },
+    {
+        id: 29, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "aplicada",
+        enunciado: "En el atributo <code>lang</code> con código de país (por ejemplo <code>en-US</code>), ¿qué representan los caracteres?",
+        codigo: "<html lang=\"en-US\">",
+        opciones: ["Los dos primeros definen el idioma y los dos últimos definen el país", "Los dos primeros definen el país y los dos últimos el idioma", "Los cuatro definen el idioma", "Los cuatro definen la región del navegador"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Los códigos de país se pueden agregar al código de idioma en el atributo lang: los dos primeros caracteres definen el idioma de la página HTML y los dos últimos caracteres definen el país. El ejemplo en-US especifica inglés como idioma y Estados Unidos como país."
+    },
+    {
+        id: 30, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Qué hace el atributo <code>title</code> y cuándo se muestra su valor?",
+        opciones: ["Define información adicional sobre un elemento y se muestra al pasar el mouse sobre él", "Define el título de la pestaña del navegador", "Cambia el color del elemento", "Crea un enlace hacia otra página"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El atributo title define información adicional sobre un elemento. Su valor se utiliza para mostrar información sobre los elementos cuando se pasa el mouse sobre ellos."
+    },
+    {
+        id: 31, tema: "html", nivel: "medio-alto", tipo: "tf", enfoque: "teoria",
+        enunciado: "En el navegador se eliminarán automáticamente los espacios y líneas adicionales cuando se muestre la página.",
+        opciones: ["Verdadero", "Falso"],
+        correcta: 0, aceptadas: null,
+        explicacion: "En el navegador se eliminarán automáticamente los espacios y líneas adicionales cuando se muestre la página."
+    },
+    {
+        id: 32, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Qué define la etiqueta <code>&lt;hr&gt;</code>?",
+        opciones: ["Un salto temático que suele mostrarse como una regla horizontal", "Un salto de línea", "Un encabezado de nivel alto", "Una referencia a una hoja de estilo"],
+        correcta: 0, aceptadas: null,
+        explicacion: "La etiqueta <hr> define un salto temático en una página HTML y, con mayor frecuencia, se muestra como una regla horizontal. Se utiliza para separar contenido (o definir un cambio) en una página HTML."
+    },
+    {
+        id: 33, tema: "html", nivel: "bajo", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Cuándo conviene usar la etiqueta <code>&lt;br&gt;</code>?",
+        opciones: ["Cuando se desea un salto de línea (una nueva línea) sin comenzar un nuevo párrafo", "Cuando se quiere crear una tabla", "Cuando se quiere insertar una imagen", "Cuando se quiere cambiar el idioma de la página"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El elemento <br> HTML define un salto de línea. Se usa <br> si se desea un salto de línea (una nueva línea) sin comenzar un nuevo párrafo."
+    },
+    {
+        id: 34, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Qué caracteriza al texto dentro de un elemento <code>&lt;pre&gt;</code>?",
+        opciones: ["Se muestra en una fuente de ancho fijo y conserva tanto los espacios como los saltos de línea", "Se muestra siempre en negrita y centrado", "Elimina todos los espacios en blanco", "Se convierte automáticamente a mayúsculas"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El elemento <pre> define texto preformateado. El texto dentro de un elemento <pre> se muestra en una fuente de ancho fijo y conserva tanto los espacios como los saltos de línea."
+    },
+    {
+        id: 35, tema: "html", nivel: "bajo", tipo: "fill", enfoque: "teoria",
+        enunciado: "El elemento HTML que define texto preformateado es ______.",
+        opciones: null, correcta: null,
+        aceptadas: ["pre", "<pre>", "la etiqueta pre"],
+        explicacion: "El elemento <pre> HTML define texto preformateado."
+    },
+    /* ============================================================
+       BLOQUE 3 — Estilos/presentación y elementos de formato (Pres. 1)
+       ============================================================ */
+    {
+        id: 36, tema: "estilo", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Cuál es la sintaxis del atributo <code>style</code> en HTML?",
+        opciones: ["&lt;tagname style=\"property:value;\"&gt;", "&lt;tagname style=(property=value)&gt;", "&lt;style tagname:property&gt;", "&lt;tagname:style=value&gt;"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El atributo style HTML tiene la sintaxis <tagname style=\"property:value;\">. La propiedad es una propiedad CSS y el valor es un valor CSS."
+    },
+    {
+        id: 37, tema: "estilo", nivel: "bajo", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Qué define la propiedad <code>background-color</code>?",
+        opciones: ["El color de fondo de un elemento HTML", "El color del texto de un elemento", "La fuente del elemento", "La alineación del texto"],
+        correcta: 0, aceptadas: null,
+        explicacion: "La propiedad background-color define el color de fondo de un elemento HTML."
+    },
+    {
+        id: 38, tema: "estilo", nivel: "bajo", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Qué define la propiedad <code>color</code>?",
+        opciones: ["El color del texto de un elemento HTML", "El color de fondo de un elemento", "El tamaño del texto", "El tipo de letra"],
+        correcta: 0, aceptadas: null,
+        explicacion: "La propiedad color define el color del texto de un elemento HTML."
+    },
+    {
+        id: 39, tema: "estilo", nivel: "bajo", tipo: "fill", enfoque: "teoria",
+        enunciado: "La propiedad que define la fuente que se utilizará para un elemento HTML es ______.",
+        opciones: null, correcta: null,
+        aceptadas: ["font-family"],
+        explicacion: "La propiedad font-family define la fuente que se utilizará para un elemento HTML."
+    },
+    {
+        id: 40, tema: "estilo", nivel: "bajo", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Qué define la propiedad <code>font-size</code>?",
+        opciones: ["El tamaño del texto de un elemento HTML", "El color del texto", "El espacio entre líneas", "La fuente del texto"],
+        correcta: 0, aceptadas: null,
+        explicacion: "La propiedad font-size define el tamaño del texto de un elemento HTML."
+    },
+    {
+        id: 41, tema: "estilo", nivel: "bajo", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Qué define la propiedad <code>text-align</code>?",
+        opciones: ["La alineación horizontal del texto para un elemento HTML", "La alineación vertical del texto", "El interlineado del texto", "El color del texto"],
+        correcta: 0, aceptadas: null,
+        explicacion: "La propiedad text-align define la alineación horizontal del texto para un elemento HTML."
+    },
+    {
+        id: 42, tema: "estilo", nivel: "medio-alto", tipo: "fill", enfoque: "teoria",
+        enunciado: "La propiedad de estilo que define la alineación horizontal del texto es ______.",
+        opciones: null, correcta: null,
+        aceptadas: ["text-align"],
+        explicacion: "La propiedad text-align define la alineación horizontal del texto para un elemento HTML."
+    },
+    {
+        id: 43, tema: "html", nivel: "bajo", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Para qué se diseñaron los elementos de formato HTML?",
+        opciones: ["Para mostrar tipos especiales de texto", "Para crear tablas", "Para insertar imágenes", "Para enlazar páginas"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Los elementos de formato se diseñaron para mostrar tipos especiales de texto."
+    },
+    {
+        id: 44, tema: "html", nivel: "bajo", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Qué tipo de texto representa el elemento <code>&lt;b&gt;</code>?",
+        opciones: ["Texto en negrita", "Texto en cursiva", "Texto marcado", "Texto insertado"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El elemento <b> representa texto en negrita."
+    },
+    {
+        id: 45, tema: "html", nivel: "bajo", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Qué representa el elemento <code>&lt;strong&gt;</code>?",
+        opciones: ["Texto importante", "Texto en cursiva", "Texto de subíndice", "Texto eliminado"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El elemento <strong> representa texto importante."
+    },
+    {
+        id: 46, tema: "html", nivel: "bajo", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Qué representa el elemento <code>&lt;i&gt;</code>?",
+        opciones: ["Texto en cursiva", "Texto en negrita", "Texto insertado", "Texto marcado"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El elemento <i> representa texto en cursiva."
+    },
+    {
+        id: 47, tema: "html", nivel: "bajo", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Qué representa el elemento <code>&lt;em&gt;</code>?",
+        opciones: ["Texto enfatizado", "Texto eliminado", "Texto pequeño", "Texto de superíndice"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El elemento <em> representa texto enfatizado."
+    },
+    {
+        id: 48, tema: "html", nivel: "bajo", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Qué representa el elemento <code>&lt;mark&gt;</code>?",
+        opciones: ["Texto marcado", "Texto en negrita", "Texto insertado", "Texto de subíndice"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El elemento <mark> representa texto marcado."
+    },
+    {
+        id: 49, tema: "html", nivel: "bajo", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Qué representa el elemento <code>&lt;small&gt;</code>?",
+        opciones: ["Texto más pequeño", "Texto marcado", "Texto importante", "Texto enfatizado"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El elemento <small> representa texto más pequeño."
+    },
+    {
+        id: 50, tema: "html", nivel: "bajo", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Qué representa el elemento <code>&lt;del&gt;</code>?",
+        opciones: ["Texto eliminado", "Texto insertado", "Texto en cursiva", "Texto de superíndice"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El elemento <del> representa texto eliminado."
+    },
+    {
+        id: 51, tema: "html", nivel: "bajo", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Qué representa el elemento <code>&lt;ins&gt;</code>?",
+        opciones: ["Texto insertado", "Texto eliminado", "Texto marcado", "Texto pequeño"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El elemento <ins> representa texto insertado."
+    },
+    {
+        id: 52, tema: "html", nivel: "bajo", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Qué representa el elemento <code>&lt;sub&gt;</code>?",
+        opciones: ["Texto de subíndice", "Texto de superíndice", "Texto importante", "Texto marcado"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El elemento <sub> representa texto de subíndice."
+    },
+    {
+        id: 53, tema: "html", nivel: "bajo", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Qué representa el elemento <code>&lt;sup&gt;</code>?",
+        opciones: ["Texto en superíndice", "Texto de subíndice", "Texto en negrita", "Texto eliminado"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El elemento <sup> representa texto en superíndice."
+    },
+    {
+        id: 54, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "aplicada",
+        enunciado: "Para escribir la fórmula del agua H2O con el 2 como subíndice, ¿qué elemento se usa?",
+        opciones: ["H<sub>2</sub>O con &lt;sub&gt;", "H<sup>2</sup>O con &lt;sup&gt;", "H<mark>2</mark>O con &lt;mark&gt;", "H<small>2</small>O con &lt;small&gt;"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El elemento <sub> define texto de subíndice; por eso H<sub>2</sub>O muestra el 2 como subíndice."
+    },
+    /* ============================================================
+       BLOQUE 4 — HTML: citas, abreviaturas, comentarios, colores,
+       enlaces avanzados e imágenes (Presentación 2)
+       ============================================================ */
+    {
+        id: 55, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Qué define el elemento <code>&lt;blockquote&gt;</code>?",
+        opciones: ["Una sección que se cita de otra fuente", "Una cita breve dentro de una línea", "Una abreviatura", "El título de una obra"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El elemento <blockquote> define una sección que se cita de otra fuente. Los navegadores suelen aplicar sangría a los elementos <blockquote>."
+    },
+    {
+        id: 56, tema: "html", nivel: "medio-alto", tipo: "tf", enfoque: "teoria",
+        enunciado: "En el atributo <code>cite</code> de <code>&lt;blockquote&gt;</code> se suele colocar la fuente original, y produce un efecto visible en el navegador.",
+        opciones: ["Verdadero", "Falso"],
+        correcta: 1, aceptadas: null,
+        explicacion: "Es falso. En el atributo cite se suele colocar la fuente original, aunque no tiene efecto en el navegador."
+    },
+    {
+        id: 57, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Qué define la etiqueta <code>&lt;q&gt;</code> y qué hacen los navegadores con ella?",
+        opciones: ["Define una cita breve; los navegadores insertan comillas alrededor de la cita", "Define una cita larga con sangría", "Define una abreviatura con tooltip", "Define el título de un libro en cursiva"],
+        correcta: 0, aceptadas: null,
+        explicacion: "La etiqueta <q> define una cita breve. Los navegadores normalmente insertan comillas alrededor de la cita."
+    },
+    {
+        id: 58, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Qué define la etiqueta <code>&lt;abbr&gt;</code>?",
+        opciones: ["Una abreviatura o un acrónimo", "Una cita breve", "La información de contacto", "Un salto temático"],
+        correcta: 0, aceptadas: null,
+        explicacion: "La etiqueta <abbr> define una abreviatura o un acrónimo, como \"UAI\", \"CABA\", \"Mr.\", \"Dr.\", \"HTML\", \"CSS\"."
+    },
+    {
+        id: 59, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "aplicada",
+        enunciado: "¿Qué atributo se sugiere usar junto con <code>&lt;abbr&gt;</code> para mostrar la descripción al pasar el mouse?",
+        opciones: ["title", "alt", "cite", "href"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Se sugiere usar <abbr> conjuntamente con el atributo title para mostrar la descripción de la abreviatura / acrónimo cuando se pasa el mouse sobre el elemento."
+    },
+    {
+        id: 60, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Qué define la etiqueta <code>&lt;address&gt;</code>?",
+        opciones: ["La información de contacto del autor / propietario de un documento o artículo", "El título de una obra creativa", "Una cita de otra fuente", "El idioma del documento"],
+        correcta: 0, aceptadas: null,
+        explicacion: "La etiqueta <address> define la información de contacto del autor / propietario de un documento o artículo. Puede ser un correo electrónico, URL, dirección física, número de teléfono, identificador de redes sociales, etc."
+    },
+    {
+        id: 61, tema: "html", nivel: "medio-alto", tipo: "tf", enfoque: "teoria",
+        enunciado: "El texto del elemento <code>&lt;address&gt;</code> generalmente se muestra en cursiva y los navegadores agregan un salto de línea antes y después del elemento.",
+        opciones: ["Verdadero", "Falso"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El texto del elemento <address> generalmente se muestra en cursiva y los navegadores siempre agregarán un salto de línea antes y después del elemento <address>."
+    },
+    {
+        id: 62, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Qué define la etiqueta <code>&lt;cite&gt;</code>?",
+        opciones: ["El título de una obra creativa (por ejemplo, un libro o un poema)", "La información de contacto del autor", "Una anulación bidireccional del texto", "Una cita breve entre comillas"],
+        correcta: 0, aceptadas: null,
+        explicacion: "La etiqueta <cite> define el título de una obra creativa (por ejemplo, un libro, un poema, etc.). El texto del elemento <cite> suele aparecer en cursiva."
+    },
+    {
+        id: 63, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "BDO son las siglas de Bi-Directional Override. ¿Para qué se utiliza la etiqueta <code>&lt;bdo&gt;</code>?",
+        opciones: ["Para anular la dirección actual del texto", "Para definir una cita breve", "Para marcar una abreviatura", "Para insertar un salto de línea"],
+        correcta: 0, aceptadas: null,
+        explicacion: "BDO son las siglas de Bi-Directional Override. La etiqueta <bdo> se utiliza para anular la dirección actual del texto."
+    },
+    {
+        id: 64, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "Según los apuntes, los colores HTML se especifican con nombres de colores predefinidos o con valores...",
+        opciones: ["RGB, HEX, HSL, RGBA o HSLA", "solo RGB", "solo nombres en inglés", "CMYK o Pantone"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Los colores HTML se especifican con nombres de colores predefinidos o con valores RGB, HEX, HSL, RGBA o HSLA."
+    },
+    {
+        id: 65, tema: "html", nivel: "medio-alto", tipo: "fill", enfoque: "teoria",
+        enunciado: "Según los apuntes, en HTML existen ______ nombres estándar de colores.",
+        opciones: null, correcta: null,
+        aceptadas: ["140", "ciento cuarenta"],
+        explicacion: "En HTML un color se puede especificar usando un nombre de color; los apuntes indican 140 nombres estándar de colores."
+    },
+    {
+        id: 66, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Qué sintaxis define un hipervínculo con la etiqueta <code>&lt;a&gt;</code>?",
+        opciones: ["&lt;a href=\"url\"&gt;link text&lt;/a&gt;", "&lt;a src=\"url\"&gt;link text&lt;/a&gt;", "&lt;link href=\"url\"&gt;text&lt;/link&gt;", "&lt;a&gt;url&lt;/a&gt;"],
+        correcta: 0, aceptadas: null,
+        explicacion: "La etiqueta <a> define un hipervínculo con la sintaxis <a href=\"url\">link text</a>. El texto del enlace es la parte visible; al hacer clic, el lector se envía a la URL especificada."
+    },
+    {
+        id: 67, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "El atributo <code>target</code> de un enlace especifica dónde abrir el documento vinculado. ¿Cuál es su valor predeterminado?",
+        opciones: ["_self", "_blank", "_parent", "_top"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El atributo target especifica dónde abrir el documento vinculado. _self es el valor por defecto: abre el documento en la misma ventana / pestaña en la que se hizo clic."
+    },
+    {
+        id: 68, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "aplicada",
+        enunciado: "¿Qué valor del atributo <code>target</code> abre el documento en una nueva ventana o pestaña?",
+        opciones: ["_blank", "_self", "_parent", "_top"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El valor _blank del atributo target abre el documento en una nueva ventana o pestaña."
+    },
+    {
+        id: 69, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "aplicada",
+        enunciado: "¿Qué hace el valor <code>_top</code> del atributo <code>target</code>?",
+        opciones: ["Abre el documento en el cuerpo completo de la ventana", "Abre el documento en el marco principal", "Abre el documento en la misma pestaña", "Abre el documento en una pestaña nueva"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El valor _top abre el documento en el cuerpo completo de la ventana. (_parent lo abre en el marco principal.)"
+    },
+    {
+        id: 70, tema: "html", nivel: "medio-alto", tipo: "fill", enfoque: "aplicada",
+        enunciado: "Para crear un enlace que abra el programa de correo del usuario, dentro del atributo href se usa ______ .",
+        opciones: null, correcta: null,
+        aceptadas: ["mailto:", "mailto"],
+        explicacion: "Se usa mailto: dentro del atributo href para crear un enlace que abra el programa de correo electrónico del usuario."
+    },
+    {
+        id: 71, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "Para utilizar un botón HTML como enlace, ¿qué se debe agregar según los apuntes?",
+        opciones: ["Un código JavaScript", "Un atributo href al botón", "Una etiqueta <a> dentro del <head>", "Una hoja de estilo CSS"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Para utilizar un botón HTML como enlace, debe agregar un código JavaScript. JavaScript permite especificar qué sucede en ciertos eventos, como hacer clic en un botón."
+    },
+    {
+        id: 72, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "De forma predeterminada, ¿cómo aparece un enlace NO visitado?",
+        opciones: ["Subrayado y en azul", "Subrayado y en violeta", "Subrayado y en rojo", "Sin subrayar y en negro"],
+        correcta: 0, aceptadas: null,
+        explicacion: "De forma predeterminada, un enlace no visitado está subrayado y en azul."
+    },
+    {
+        id: 73, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "De forma predeterminada, ¿cómo aparece un enlace visitado y uno activo?",
+        opciones: ["Visitado: subrayado y en violeta; activo: subrayado y en rojo", "Visitado: en azul; activo: en verde", "Visitado: en rojo; activo: en violeta", "Ambos aparecen en azul"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Un enlace visitado está subrayado y en violeta; un enlace activo está subrayado y en rojo. Los colores del estado del enlace se pueden cambiar mediante CSS."
+    },
+    {
+        id: 74, tema: "html", nivel: "bajo", tipo: "tf", enfoque: "teoria",
+        enunciado: "Las imágenes pueden mejorar el diseño y la apariencia de una página web.",
+        opciones: ["Verdadero", "Falso"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Las imágenes pueden mejorar el diseño y la apariencia de una página web."
+    },
+    {
+        id: 75, tema: "html", nivel: "medio-alto", tipo: "tf", enfoque: "teoria",
+        enunciado: "Las imágenes se insertan técnicamente dentro de la página web, guardándose dentro del archivo HTML.",
+        opciones: ["Verdadero", "Falso"],
+        correcta: 1, aceptadas: null,
+        explicacion: "Es falso. Las imágenes no se insertan técnicamente en una página web; las imágenes están vinculadas a las páginas web. La etiqueta <img> crea un espacio de espera (placeholder) para la imagen referenciada."
+    },
+    {
+        id: 76, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Cuáles son los dos atributos obligatorios de la etiqueta <code>&lt;img&gt;</code>?",
+        opciones: ["src y alt", "width y height", "id y class", "href y title"],
+        correcta: 0, aceptadas: null,
+        explicacion: "La etiqueta <img> tiene dos atributos obligatorios: src (especifica la ruta a la imagen) y alt (especifica un texto alternativo para la imagen)."
+    },
+    {
+        id: 77, tema: "html", nivel: "medio-alto", tipo: "tf", enfoque: "teoria",
+        enunciado: "La etiqueta <code>&lt;img&gt;</code> está vacía: solo contiene atributos y no tiene una etiqueta de cierre.",
+        opciones: ["Verdadero", "Falso"],
+        correcta: 0, aceptadas: null,
+        explicacion: "La etiqueta <img> está vacía, solo contiene atributos y no tiene una etiqueta de cierre."
+    },
+    {
+        id: 78, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "aplicada",
+        enunciado: "Además del atributo <code>style</code>, ¿qué atributos permiten especificar el ancho y el alto de una imagen?",
+        opciones: ["width y height", "size y scale", "cols y rows", "max y min"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Se puede utilizar el atributo style para especificar el ancho y el alto de una imagen; alternativamente, se pueden utilizar los atributos width y height."
+    },
+    /* ============================================================
+       BLOQUE 5 — HTML: tablas y listas (Presentación 3)
+       ============================================================ */
+    {
+        id: 79, tema: "html", nivel: "bajo", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Para qué permiten organizar los datos las tablas HTML?",
+        opciones: ["En filas y columnas", "En una única línea", "En capas superpuestas", "En archivos separados"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Las tablas HTML permiten organizar los datos en filas y columnas."
+    },
+    {
+        id: 80, tema: "html", nivel: "bajo", tipo: "fill", enfoque: "teoria",
+        enunciado: "La etiqueta que define una tabla HTML es ______.",
+        opciones: null, correcta: null,
+        aceptadas: ["table", "<table>", "la etiqueta table"],
+        explicacion: "La etiqueta <table> define una tabla HTML."
+    },
+    {
+        id: 81, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Con qué etiqueta se define cada fila de una tabla?",
+        opciones: ["<tr>", "<td>", "<th>", "<row>"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Cada fila de la tabla se define con una etiqueta <tr>."
+    },
+    {
+        id: 82, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Con qué etiqueta se define un encabezado de tabla, y con cuál un dato de celda?",
+        opciones: ["Encabezado con <th> y dato con <td>", "Encabezado con <td> y dato con <th>", "Ambos con <tr>", "Encabezado con <head> y dato con <cell>"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Cada encabezado de tabla se define con una etiqueta <th> y cada dato de la celda de la tabla se define con una etiqueta <td>."
+    },
+    {
+        id: 83, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "De forma predeterminada, ¿cómo se muestra el texto de los elementos <code>&lt;th&gt;</code>?",
+        opciones: ["En negrita y centrado", "Regular y alineado a la izquierda", "En cursiva y a la derecha", "Subrayado y en azul"],
+        correcta: 0, aceptadas: null,
+        explicacion: "De forma predeterminada, el texto de los elementos <th> está en negrita y está centrado."
+    },
+    {
+        id: 84, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "De forma predeterminada, ¿cómo se muestra el texto de los elementos <code>&lt;td&gt;</code>?",
+        opciones: ["Regular y alineado a la izquierda", "En negrita y centrado", "En cursiva", "Subrayado"],
+        correcta: 0, aceptadas: null,
+        explicacion: "De forma predeterminada, el texto de los elementos <td> es regular y está alineado a la izquierda."
+    },
+    {
+        id: 85, tema: "estilo", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "Para agregar un borde a una tabla, ¿qué propiedad se usa dentro de los estilos?",
+        opciones: ["border", "border-spacing", "padding", "outline"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Para agregar un borde a una tabla, se usa la propiedad border dentro de los estilos."
+    },
+    {
+        id: 86, tema: "estilo", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Qué propiedad CSS se usa para contraer los bordes de las celdas de una tabla?",
+        opciones: ["border-collapse", "border-spacing", "border-width", "padding"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Se utiliza la propiedad border-collapse (CSS) para contraer los bordes de las celdas."
+    },
+    {
+        id: 87, tema: "estilo", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "El relleno de las celdas especifica el espacio entre el contenido de la celda y sus bordes. ¿Qué propiedad se usa para configurarlo?",
+        opciones: ["padding", "margin", "border-spacing", "gap"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El relleno de las celdas especifica el espacio entre el contenido de la celda y sus bordes. Si no se especifica un relleno, las celdas se mostrarán sin relleno. Para configurarlo, se usa la propiedad padding."
+    },
+    {
+        id: 88, tema: "estilo", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "El espaciado de borde especifica el espacio entre las celdas. ¿Qué propiedad lo establece?",
+        opciones: ["border-spacing", "padding", "border-collapse", "cell-spacing"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El espaciado de borde especifica el espacio entre las celdas. Para establecerlo, se usa la propiedad border-spacing."
+    },
+    {
+        id: 89, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "aplicada",
+        enunciado: "Para hacer que una celda abarque más de una columna, ¿qué atributo se usa?",
+        codigo: "<th colspan=\"2\">Teléfono</th>",
+        opciones: ["colspan", "rowspan", "span", "width"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Para hacer que una celda abarque más de una columna, se usa el atributo colspan."
+    },
+    {
+        id: 90, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "aplicada",
+        enunciado: "Para hacer que una celda abarque más de una fila, ¿qué atributo se usa?",
+        codigo: "<th rowspan=\"2\">Teléfono:</th>",
+        opciones: ["rowspan", "colspan", "span", "height"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Para hacer que una celda abarque más de una fila, se usa el atributo rowspan."
+    },
+    {
+        id: 91, tema: "html", nivel: "medio-alto", tipo: "fill", enfoque: "teoria",
+        enunciado: "Para colocar un título a una tabla se utiliza la etiqueta ______.",
+        opciones: null, correcta: null,
+        aceptadas: ["caption", "<caption>", "la etiqueta caption"],
+        explicacion: "Para colocar un título a una tabla utilizamos la etiqueta <caption>."
+    },
+    {
+        id: 92, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "aplicada",
+        enunciado: "En los apuntes de tablas, ¿para qué se utiliza el atributo <code>id</code> (por ejemplo <code>id=\"t01\"</code>)?",
+        opciones: ["Para definir de forma única una tabla y aplicarle un estilo", "Para repetir el mismo estilo en varias tablas", "Para agregar un borde", "Para insertar un título"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Se utiliza el atributo id para definir de forma única una tabla; en los apuntes se crea un estilo con id (por ejemplo #t01) para aplicarlo a esa tabla."
+    },
+    {
+        id: 93, tema: "html", nivel: "bajo", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Qué etiqueta define una lista HTML no ordenada?",
+        opciones: ["<ul>", "<ol>", "<li>", "<dl>"],
+        correcta: 0, aceptadas: null,
+        explicacion: "La etiqueta <ul> define una lista HTML no ordenada."
+    },
+    {
+        id: 94, tema: "html", nivel: "bajo", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Qué etiqueta define una lista HTML ordenada?",
+        opciones: ["<ol>", "<ul>", "<li>", "<dd>"],
+        correcta: 0, aceptadas: null,
+        explicacion: "La etiqueta <ol> define una lista HTML ordenada."
+    },
+    {
+        id: 95, tema: "html", nivel: "bajo", tipo: "fill", enfoque: "teoria",
+        enunciado: "Dentro de una lista ordenada o no ordenada, cada elemento de la lista se define con la etiqueta ______.",
+        opciones: null, correcta: null,
+        aceptadas: ["li", "<li>", "la etiqueta li"],
+        explicacion: "Tanto en la lista no ordenada (<ul>) como en la ordenada (<ol>), cada elemento de la lista se define con la etiqueta <li>."
+    },
+    {
+        id: 96, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Qué es una lista de descripción en HTML?",
+        opciones: ["Una lista de términos, con una descripción de cada término", "Una lista de números ordenados", "Una lista de enlaces", "Una lista de imágenes"],
+        correcta: 0, aceptadas: null,
+        explicacion: "HTML también admite listas de descripción. Una lista de descripción es una lista de términos, con una descripción de cada término."
+    },
+    {
+        id: 97, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "En una lista de descripción, ¿qué definen las etiquetas <code>&lt;dl&gt;</code>, <code>&lt;dt&gt;</code> y <code>&lt;dd&gt;</code>?",
+        opciones: ["<dl> la lista, <dt> el término (nombre) y <dd> describe cada término", "<dl> el término, <dt> la lista y <dd> el título", "<dl> el dato, <dt> la tabla y <dd> la descripción", "<dl> la descripción, <dt> el total y <dd> el detalle"],
+        correcta: 0, aceptadas: null,
+        explicacion: "La etiqueta <dl> define la lista de descripción, la etiqueta <dt> define el término (nombre) y la etiqueta <dd> describe cada término."
+    },
+    {
+        id: 98, tema: "html", nivel: "medio-alto", tipo: "fill", enfoque: "teoria",
+        enunciado: "En una lista de descripción, la etiqueta que define el término (nombre) es ______.",
+        opciones: null, correcta: null,
+        aceptadas: ["dt", "<dt>", "la etiqueta dt"],
+        explicacion: "La etiqueta <dt> define el término (nombre) dentro de una lista de descripción."
+    },
+    /* ============================================================
+       BLOQUE 6 — HTML: bloque/en línea, div, span, class, id,
+       elementos semánticos (Presentaciones 4 y 5)
+       ============================================================ */
+    {
+        id: 99, tema: "html", nivel: "bajo", tipo: "mc", enfoque: "teoria",
+        enunciado: "Cada elemento HTML tiene un valor de visualización predeterminado. ¿Cuáles son los dos valores de visualización?",
+        opciones: ["Bloque y en línea", "Visible y oculto", "Fijo y flotante", "Interno y externo"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Cada elemento HTML tiene un valor de visualización predeterminado, dependiendo del tipo de elemento. Hay dos valores de visualización: bloque y en línea."
+    },
+    {
+        id: 100, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Cómo se comporta un elemento a nivel de bloque?",
+        opciones: ["Siempre comienza en una nueva línea y ocupa todo el ancho disponible", "Nunca comienza en una nueva línea y ocupa solo el ancho necesario", "Se muestra siempre centrado", "No es visible en el navegador"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Un elemento a nivel de bloque siempre comienza en una nueva línea y ocupa todo el ancho disponible (se extiende hacia la izquierda y hacia la derecha tanto como puede)."
+    },
+    {
+        id: 101, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Cómo se comporta un elemento en línea?",
+        opciones: ["No comienza en una nueva línea y solo ocupa el ancho necesario", "Comienza en una nueva línea y ocupa todo el ancho", "Ocupa todo el alto de la ventana", "Siempre queda oculto"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Un elemento en línea no comienza en una nueva línea y solo ocupa el ancho necesario."
+    },
+    {
+        id: 102, tema: "html", nivel: "medio-alto", tipo: "tf", enfoque: "teoria",
+        enunciado: "El elemento <code>&lt;div&gt;</code> es un elemento a nivel de bloque.",
+        opciones: ["Verdadero", "Falso"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El elemento <div> es un elemento a nivel de bloque; aparece en la lista de elementos de bloque de los apuntes."
+    },
+    {
+        id: 103, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Cuál de estos es un elemento a nivel de bloque según los apuntes?",
+        opciones: ["<p>", "<span>", "<a>", "<img>"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El elemento <p> figura en la lista de elementos a nivel de bloque. En cambio, <span>, <a> e <img> figuran en la lista de elementos en línea."
+    },
+    {
+        id: 104, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Cuál de estos es un elemento en línea según los apuntes?",
+        opciones: ["<span>", "<section>", "<ul>", "<footer>"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El elemento <span> figura en la lista de elementos en línea. En cambio, <section>, <ul> y <footer> figuran entre los elementos a nivel de bloque."
+    },
+    {
+        id: 105, tema: "html", nivel: "bajo", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Para qué se utiliza a menudo el elemento <code>&lt;div&gt;</code>?",
+        opciones: ["Como contenedor para otros elementos HTML", "Para marcar una parte pequeña de un texto", "Para insertar imágenes", "Para crear enlaces"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El elemento <div> se utiliza a menudo como contenedor para otros elementos HTML. Cuando se usa junto con CSS, el <div> se puede usar para diseñar bloques de contenido."
+    },
+    {
+        id: 106, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Qué atributos son comunes en el elemento <code>&lt;div&gt;</code>?",
+        opciones: ["style, class e id", "src, alt y href", "colspan y rowspan", "target y rel"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El elemento <div> tiene atributos; los atributos style, class e id son comunes."
+    },
+    {
+        id: 107, tema: "html", nivel: "bajo", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Qué es el elemento <code>&lt;span&gt;</code>?",
+        opciones: ["Un contenedor en línea para marcar una parte de un texto o de un documento", "Un contenedor a nivel de bloque", "Una etiqueta para crear tablas", "Un elemento vacío para saltos de línea"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El elemento <span> es un contenedor en línea que se utiliza para marcar una parte de un texto o una parte de un documento. Junto con CSS se puede usar para diseñar partes del texto."
+    },
+    {
+        id: 108, tema: "html", nivel: "medio-alto", tipo: "tf", enfoque: "teoria",
+        enunciado: "En el elemento <code>&lt;span&gt;</code>, los atributos style, class e id son comunes.",
+        opciones: ["Verdadero", "Falso"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El elemento <span> tiene atributos; los atributos style, class e id son comunes."
+    },
+    {
+        id: 109, tema: "html", nivel: "bajo", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Para qué se utiliza el atributo <code>class</code> de HTML?",
+        opciones: ["Para especificar una clase para un elemento HTML", "Para dar una identificación única a un elemento", "Para definir el idioma del elemento", "Para crear un hipervínculo"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El atributo class de HTML se utiliza para especificar una clase para un elemento HTML."
+    },
+    {
+        id: 110, tema: "html", nivel: "medio-alto", tipo: "tf", enfoque: "teoria",
+        enunciado: "Varios elementos HTML pueden compartir la misma clase.",
+        opciones: ["Verdadero", "Falso"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Varios elementos HTML pueden compartir la misma clase. El atributo class se usa a menudo para señalar un nombre de clase en una hoja de estilo, y también puede ser utilizado por JavaScript."
+    },
+    {
+        id: 111, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "Además de las hojas de estilo, ¿qué puede usar el atributo <code>class</code> para acceder y manipular elementos?",
+        opciones: ["JavaScript", "SQL", "el atributo lang", "el DOCTYPE"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El atributo class también puede ser utilizado por JavaScript para acceder y manipular elementos con el nombre de clase específico."
+    },
+    {
+        id: 112, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "aplicada",
+        enunciado: "¿Cómo se define que un elemento pertenezca a más de una clase?",
+        codigo: "<div class=\"city main\">",
+        opciones: ["Separando los nombres de las clases con un espacio", "Separando los nombres con una coma", "Usando varios atributos class", "No es posible: un elemento solo puede tener una clase"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Los elementos HTML pueden pertenecer a más de una clase. Para definir varias clases, se separan los nombres de las clases con un espacio, por ejemplo <div class=\"city main\">. Se aplicará estilo al elemento de acuerdo con todas las clases especificadas."
+    },
+    {
+        id: 113, tema: "html", nivel: "bajo", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Para qué se utiliza el atributo <code>id</code> en HTML?",
+        opciones: ["Para especificar una identificación única para un elemento HTML", "Para agrupar varios elementos bajo un mismo nombre", "Para definir el idioma", "Para insertar comentarios"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El atributo id en HTML se utiliza para especificar una identificación única para un elemento HTML."
+    },
+    {
+        id: 114, tema: "html", nivel: "medio-alto", tipo: "tf", enfoque: "teoria",
+        enunciado: "En un documento HTML puede haber más de un elemento con la misma identificación (id).",
+        opciones: ["Verdadero", "Falso"],
+        correcta: 1, aceptadas: null,
+        explicacion: "Es falso. No puede tener más de un elemento con la misma identificación en un documento HTML."
+    },
+    {
+        id: 115, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "aplicada",
+        enunciado: "¿Cuál es la sintaxis para señalar un <code>id</code> en una hoja de estilo?",
+        opciones: ["Un carácter de almohadilla (#) seguido del nombre del id, y luego las propiedades CSS entre llaves {}", "Un punto (.) seguido del nombre del id", "Un asterisco (*) seguido del nombre", "El nombre del id entre corchetes []"],
+        correcta: 0, aceptadas: null,
+        explicacion: "La sintaxis para id es: escriba un carácter de almohadilla (#), seguido de un nombre de id. Luego, defina las propiedades de CSS entre llaves {}."
+    },
+    {
+        id: 116, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "En HTML, \"semántica\" significa que...",
+        opciones: ["posee significado", "ocupa todo el ancho", "no tiene etiqueta de cierre", "se muestra en cursiva"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Semántica significa que posee significado. Un elemento semántico describe claramente su significado tanto para el navegador como para el desarrollador."
+    },
+    {
+        id: 117, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Cuáles son ejemplos de elementos NO semánticos?",
+        opciones: ["<div> y <span>", "<form> y <table>", "<article> y <section>", "<header> y <footer>"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Ejemplos de elementos no semánticos: <div> y <span>. No dicen nada sobre su contenido."
+    },
+    {
+        id: 118, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Cuáles son ejemplos de elementos semánticos según los apuntes?",
+        opciones: ["<form>, <table> y <article>", "<div>, <span> y <br>", "<b>, <i> y <u>", "<p>, <h1> y <hr>"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Ejemplos de elementos semánticos: <form>, <table> y <article>. Definen claramente su contenido."
+    },
+    {
+        id: 119, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Qué define el elemento semántico <code>&lt;section&gt;</code>?",
+        opciones: ["Una sección en un documento (agrupación temática de contenido, normalmente con un encabezado)", "Un contenido independiente y autónomo", "Una barra de navegación", "Un pie de página"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El elemento <section> define una sección en un documento: \"una sección es una agrupación temática de contenido, normalmente con un encabezado\"."
+    },
+    {
+        id: 120, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Qué especifica el elemento semántico <code>&lt;article&gt;</code>?",
+        opciones: ["Contenido independiente y autónomo, que debe tener sentido por sí solo", "Una agrupación temática con encabezado", "La información de contacto", "Una anulación de la dirección del texto"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El elemento <article> especifica contenido independiente y autónomo. Un artículo debe tener sentido por sí solo y debe ser posible distribuirlo independientemente del resto del sitio web. Ejemplos: publicación en el foro, entrada en el blog, artículo de periódico."
+    },
+    {
+        id: 121, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "aplicada",
+        enunciado: "¿Cuál de estos es un ejemplo de contenido apropiado para un <code>&lt;article&gt;</code>?",
+        opciones: ["Una entrada de blog o un artículo de periódico", "El menú de navegación del sitio", "El pie de página con derechos de autor", "La barra lateral de anuncios"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Ejemplos de <article>: publicación en el foro, entrada en el blog, artículo de periódico. Un artículo debe tener sentido por sí solo y poder distribuirse de forma independiente."
+    },
+    {
+        id: 122, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Cuál de estos elementos figura en la lista de elementos semánticos de los apuntes?",
+        opciones: ["<nav>", "<div>", "<span>", "<b>"],
+        correcta: 0, aceptadas: null,
+        explicacion: "En la lista de elementos semánticos figuran, entre otros: <article>, <aside>, <details>, <figcaption>, <figure>, <footer>, <header>, <main>, <mark>, <nav>, <section>, <summary> y <time>."
+    },
+    /* ============================================================
+       BLOQUE 7 — CSS: selectores (mclibre: css-selectores)
+       ============================================================ */
+    {
+        id: 123, tema: "css", nivel: "bajo", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Qué son los selectores en CSS?",
+        opciones: ["La parte de las reglas que indica al navegador a qué elementos se aplican las propiedades", "Los valores que toman las propiedades", "Los archivos donde se guardan los estilos", "Las etiquetas HTML de una página"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Los selectores son la parte de las reglas que indican al navegador a qué elementos se van a aplicar las propiedades incluidas en las declaraciones."
+    },
+    {
+        id: 124, tema: "css", nivel: "bajo", tipo: "mc", enfoque: "aplicada",
+        enunciado: "Con el selector de tipo, ¿a qué elementos afecta la regla <code>p { color: red; }</code>?",
+        codigo: "p {\n  color: red;\n}",
+        opciones: ["A todos los elementos con etiqueta p (todos los párrafos)", "Solo al primer párrafo", "A los elementos de clase p", "A los elementos con id p"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Si se escribe una etiqueta (E), las propiedades afectan a todos los elementos con esa etiqueta. En el ejemplo, todos los párrafos <p> se ven de color rojo."
+    },
+    {
+        id: 125, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "aplicada",
+        enunciado: "¿A qué afecta el selector universal <code>*</code>?",
+        codigo: "* {\n  color: red;\n}",
+        opciones: ["A todos los elementos de la página", "Solo a los párrafos", "Solo a los elementos con clase", "A ningún elemento"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Si se escribe un asterisco (*), las propiedades afectan a todos los elementos de la página."
+    },
+    {
+        id: 126, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "aplicada",
+        enunciado: "¿A qué elementos afecta el selector de clase <code>p.aviso</code>?",
+        codigo: "p.aviso {\n  color: red;\n}",
+        opciones: ["A los elementos <p> cuyo atributo class tenga el valor \"aviso\"", "A todos los párrafos", "A todos los elementos de clase \"aviso\"", "Al elemento con id \"aviso\""],
+        correcta: 0, aceptadas: null,
+        explicacion: "Si se escribe una etiqueta seguida de un punto y un nombre de clase (E.e), las propiedades afectan a todos los elementos con etiqueta E cuyo atributo class tenga ese valor. En el ejemplo, solo el párrafo <p> de clase \"aviso\" se ve de color rojo."
+    },
+    {
+        id: 127, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "aplicada",
+        enunciado: "¿Qué selecciona la regla <code>.aviso { color: red; }</code>?",
+        codigo: ".aviso {\n  color: red;\n}",
+        opciones: ["Cualquier elemento de clase \"aviso\", sea cual sea su etiqueta", "Solo los párrafos de clase \"aviso\"", "El elemento con id \"aviso\"", "Todos los elementos de la página"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Para definir una clase que se pueda aplicar a cualquier etiqueta, se puede escribir un punto y el nombre de la clase (.nombre-clase) o *.nombre-clase. En este caso, cualquier elemento de clase \"aviso\" se ve de color rojo."
+    },
+    {
+        id: 128, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "aplicada",
+        enunciado: "¿A qué afecta el selector de ID <code>p#aviso</code>?",
+        codigo: "p#aviso {\n  color: red;\n}",
+        opciones: ["Al elemento <p> cuyo atributo id tenga el valor \"aviso\"", "A todos los párrafos", "A todos los elementos con clase \"aviso\"", "A todos los elementos de la página"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Si se escribe una etiqueta seguida de una almohadilla y un nombre de id (E#e), las propiedades afectan al elemento con etiqueta E cuyo atributo id tenga ese valor. Solo el <p> de id \"aviso\" se ve de color rojo."
+    },
+    {
+        id: 129, tema: "css", nivel: "medio-alto", tipo: "tf", enfoque: "teoria",
+        enunciado: "El atributo <code>id</code> no se puede repetir: no puede haber dos elementos con el mismo valor de id en una misma página.",
+        opciones: ["Verdadero", "Falso"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El atributo id no se puede repetir, es decir, no puede haber dos elementos con el mismo valor del atributo id (independientemente de que las etiquetas sean iguales o distintas)."
+    },
+    {
+        id: 130, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "Según estos apuntes, ¿qué se recomienda respecto a los selectores de ID?",
+        opciones: ["Se desaconseja su uso y se recomienda utilizar en su lugar un selector de clase", "Se recomienda usarlos siempre que sea posible", "Son obligatorios para dar estilo", "Solo funcionan con JavaScript"],
+        correcta: 0, aceptadas: null,
+        explicacion: "A menudo se desaconseja el uso de selectores de ID y se recomienda utilizar en su lugar un selector de clase; en estos apuntes también se desaconseja su uso."
+    },
+    {
+        id: 131, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "aplicada",
+        enunciado: "¿A qué afecta el selector de descendientes <code>div p</code>?",
+        codigo: "div p {\n  color: red;\n}",
+        opciones: ["A los <p> contenidos dentro de un <div>, aunque haya etiquetas intermedias", "Solo a los <p> hijos directos de un <div>", "Al <p> inmediatamente posterior a un <div>", "A los <div> dentro de un <p>"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Si se escriben dos etiquetas seguidas (E F), las propiedades afectan a los elementos con la segunda etiqueta (F) contenidos dentro de la primera (E), aunque haya etiquetas intermedias."
+    },
+    {
+        id: 132, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "aplicada",
+        enunciado: "¿A qué afecta el selector de hijos <code>div &gt; p</code>?",
+        codigo: "div > p {\n  color: red;\n}",
+        opciones: ["A los <p> contenidos dentro de un <div> sin etiquetas intermedias entre ellos", "A cualquier <p> dentro de un <div>, con o sin intermedios", "Al <p> posterior al <div>", "A todos los <p> de la página"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Con E > F, las propiedades afectan a los elementos F contenidos dentro de E, pero no si hay etiquetas intermedias entre ellos."
+    },
+    {
+        id: 133, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "aplicada",
+        enunciado: "¿A qué afecta el selector de consecutivos <code>div + p</code>?",
+        codigo: "div + p {\n  color: red;\n}",
+        opciones: ["Únicamente al <p> que va justo después de un <div>", "A todos los <p> dentro de un <div>", "A todos los <p> hermanos del <div>", "Al <div> anterior al <p>"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Con E + F, las propiedades afectan únicamente a los elementos F que van justo después de un elemento E. En el ejemplo, solo el <p> inmediatamente posterior a la división se ve rojo."
+    },
+    {
+        id: 134, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "aplicada",
+        enunciado: "¿A qué afecta el selector de hermanos <code>p ~ p</code>?",
+        codigo: "p ~ p {\n  color: red;\n}",
+        opciones: ["A los <p> que van después de otro <p>, siendo ambos hermanos (hijos del mismo padre)", "A cualquier <p> dentro de otro <p>", "Solo al <p> inmediatamente posterior", "A todos los <p> de la página sin excepción"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Con E ~ F, las propiedades afectan a los elementos F que van después de un elemento E, siendo ambos hermanos, es decir, hijos del mismo padre."
+    },
+    {
+        id: 135, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "aplicada",
+        enunciado: "¿A qué afecta el selector de atributo <code>p[class]</code>?",
+        codigo: "p[class] {\n  text-transform: uppercase;\n}",
+        opciones: ["A todos los <p> que tengan establecido el atributo class, sea cual sea su valor", "Solo a los <p> con class=\"class\"", "A ningún elemento", "A los <p> sin atributo class"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Si se escribe una etiqueta seguida del nombre de un atributo entre corchetes, E[atributo], las propiedades afectan a todos los elementos que tengan establecido ese atributo, independientemente de su valor."
+    },
+    {
+        id: 136, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "aplicada",
+        enunciado: "¿A qué afecta el selector <code>E[atributo=\"valor\"]</code>?",
+        opciones: ["A los elementos que tengan ese atributo exactamente con ese valor", "A los elementos con ese atributo, cualquier valor", "A los elementos cuyo atributo empiece por ese valor", "A los elementos que no tengan ese atributo"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Con E[atributo=\"valor\"], las propiedades afectan a todos los elementos que tengan establecido ese atributo exactamente con ese valor."
+    },
+    {
+        id: 137, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "El selector <code>E[atributo|=\"valor\"]</code> está pensado especialmente para...",
+        opciones: ["Seleccionar elementos con diferentes variantes de un mismo idioma (valor seguido de un guion -)", "Seleccionar cualquier elemento con ese atributo", "Seleccionar elementos por su posición", "Seleccionar elementos ocultos"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Con E[atributo|=\"valor\"], las propiedades afectan a los elementos cuyo atributo comience por ese valor seguido de un guion -. Este selector está pensado para seleccionar elementos con diferentes variantes de un mismo idioma."
+    },
+    /* ============================================================
+       BLOQUE 8 — CSS: pseudo-clases y pseudo-elementos (mclibre)
+       ============================================================ */
+    {
+        id: 138, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Para qué sirven las pseudo-clases y los pseudo-elementos?",
+        opciones: ["Para hacer referencia a determinados elementos sin basarse en la información del árbol del documento", "Para crear nuevas etiquetas HTML", "Para validar la página", "Para comprimir la hoja de estilo"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Las pseudo-clases y los pseudo-elementos permiten hacer referencia a determinados elementos sin basarse en la información contenida en el árbol del documento."
+    },
+    {
+        id: 139, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Cuál es la diferencia general entre pseudo-elementos y pseudo-clases?",
+        opciones: ["Los pseudo-elementos hacen referencia a partes de un elemento; las pseudo-clases, al estado del elemento", "Los pseudo-elementos hacen referencia al estado; las pseudo-clases, a partes del elemento", "No hay ninguna diferencia", "Los pseudo-elementos solo se usan en HTML"],
+        correcta: 0, aceptadas: null,
+        explicacion: "En general, los pseudo-elementos suelen hacer referencia a determinadas partes de un elemento, mientras que las pseudo-clases suelen hacer referencia al estado del elemento."
+    },
+    {
+        id: 140, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "Respecto a la posición dentro de un selector, ¿qué es correcto?",
+        opciones: ["Un pseudo-elemento solo puede aparecer al final del selector; una pseudo-clase puede aparecer en cualquier elemento del selector", "Ambos solo pueden aparecer al principio", "Las pseudo-clases solo al final y los pseudo-elementos en cualquier parte", "Ninguno puede combinarse con otros selectores"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Un pseudo-elemento sólo puede aparecer al final de un selector, mientras que una pseudo-clase puede aparecer en cualquier elemento del selector."
+    },
+    {
+        id: 141, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "En CSS 3 Selectores (2011), ¿qué notación se adoptó para los pseudo-elementos?",
+        opciones: ["etiqueta::pseudo-elemento (dos veces dos puntos), para distinguirlos de las pseudo-clases", "etiqueta:pseudo-elemento (un solo dos puntos)", "etiqueta#pseudo-elemento", "etiqueta.pseudo-elemento"],
+        correcta: 0, aceptadas: null,
+        explicacion: "En CSS 2 la sintaxis era la misma (etiqueta:pseudo). En 2011, la recomendación CSS 3 Selectores modificó la notación de los pseudo-elementos a etiqueta::pseudo-elemento (dos veces dos puntos) para distinguirlos, permitiendo también la antigua notación."
+    },
+    {
+        id: 142, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿A qué hace referencia la pseudo-clase <code>:first-child</code>?",
+        opciones: ["Al primer elemento de un tipo contenido dentro de otro", "Al último elemento de un contenedor", "Al elemento con el foco", "Al elemento sobre el que está el ratón"],
+        correcta: 0, aceptadas: null,
+        explicacion: "La pseudo-clase :first-child hace referencia al primer elemento de un tipo contenido dentro de otro."
+    },
+    {
+        id: 143, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "aplicada",
+        enunciado: "Con <code>div p:first-child</code>, si el primer hijo del <code>div</code> es un <code>&lt;pre&gt;</code> y no un <code>&lt;p&gt;</code>, ¿qué ocurre?",
+        codigo: "div p:first-child {\n  color: red;\n}",
+        opciones: ["No se le aplica el estilo, porque el primer hijo no es del tipo indicado", "Se le aplica igual al <pre>", "Se aplica a todos los <p> del div", "Se produce un error de sintaxis"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Es necesario que el tipo del primer elemento hijo sea el indicado. Si el primer elemento dentro de la división no es un <p> sino un <pre>, no se le aplica el estilo."
+    },
+    {
+        id: 144, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Qué permiten especificar las pseudo-clases <code>:link</code> y <code>:visited</code>?",
+        opciones: [":link el aspecto de enlaces no visitados y :visited el de los visitados", ":link el aspecto de los visitados y :visited el de los no visitados", "Ambas el aspecto al pasar el mouse", "El aspecto de los formularios"],
+        correcta: 0, aceptadas: null,
+        explicacion: "La pseudo-clase :link (o a:link) permite especificar el aspecto de los enlaces que todavía no han sido visitados. La pseudo-clase :visited (o a:visited) permite especificar el aspecto de los enlaces que sí han sido visitados."
+    },
+    {
+        id: 145, tema: "css", nivel: "medio-alto", tipo: "tf", enfoque: "teoria",
+        enunciado: "Los navegadores \"recuerdan\" los enlaces visitados hasta que se borra el historial en el navegador.",
+        opciones: ["Verdadero", "Falso"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Los navegadores \"recuerdan\" los enlaces visitados hasta que se borra el historial en el navegador."
+    },
+    {
+        id: 146, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Por qué se redujo el número de propiedades aplicables con <code>:visited</code>?",
+        opciones: ["Porque una página maliciosa podía usarla para saber las páginas que el usuario había visitado", "Porque consumía demasiada memoria", "Porque no funcionaba en Firefox", "Porque no formaba parte del estándar"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Como una página web maliciosa podía utilizar :visited para saber las páginas que el usuario había visitado, los navegadores redujeron el número de propiedades que se pueden aplicar con ella. Teóricamente, las que podrían modificarse sin riesgo son las relacionadas con colores."
+    },
+    {
+        id: 147, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Qué permite especificar la pseudo-clase dinámica <code>:hover</code>?",
+        opciones: ["El aspecto del elemento sobre el que se encuentra el ratón", "El aspecto de un elemento al que se hace clic y se mantiene apretado", "El aspecto de un elemento con el foco", "El aspecto de un enlace visitado"],
+        correcta: 0, aceptadas: null,
+        explicacion: "La pseudo-clase :hover permite especificar el aspecto del elemento sobre el que se encuentra el ratón."
+    },
+    {
+        id: 148, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Qué permite especificar la pseudo-clase dinámica <code>:active</code>?",
+        opciones: ["El aspecto de un elemento cuando se hace clic sobre él (mientras se mantiene el botón del ratón apretado)", "El aspecto del elemento sobre el que pasa el ratón", "El aspecto del primer hijo", "El aspecto de un enlace no visitado"],
+        correcta: 0, aceptadas: null,
+        explicacion: "La pseudo-clase :active permite especificar el aspecto de un elemento cuando se hace clic sobre él (y mientras se mantiene el botón del ratón apretado)."
+    },
+    {
+        id: 149, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Qué elementos admiten el foco (pseudo-clase <code>:focus</code>) en una página web?",
+        opciones: ["Los que reaccionan a entrada por teclado, como los de formularios o los enlaces", "Todos los elementos por igual", "Solo las imágenes", "Solo los elementos de bloque"],
+        correcta: 0, aceptadas: null,
+        explicacion: "La pseudo-clase :focus permite especificar el aspecto de un elemento cuando tiene el foco. Los elementos que admiten el foco son aquellos que reaccionan a entrada por teclado (por ejemplo, los elementos de los formularios o los enlaces)."
+    },
+    {
+        id: 150, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "aplicada",
+        enunciado: "¿Qué permite especificar la pseudo-clase de idioma <code>:lang()</code>?",
+        opciones: ["El aspecto de los elementos de un idioma determinado", "El idioma del documento en el <head>", "La traducción automática del texto", "El aspecto de los enlaces visitados"],
+        correcta: 0, aceptadas: null,
+        explicacion: "La pseudo-clase de idioma :lang() permite especificar el aspecto de los elementos de un idioma determinado; por ejemplo, cambiar las comillas de una cita <q> según el idioma indicado en el atributo lang."
+    },
+    {
+        id: 151, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Qué permite especificar el pseudo-elemento <code>::first-line</code>?",
+        opciones: ["El aspecto de la primera línea de texto", "El aspecto de la primera letra", "El aspecto del primer hijo", "El contenido antes del elemento"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El pseudo-elemento ::first-line permite especificar el aspecto de la primera línea de texto."
+    },
+    {
+        id: 152, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Qué permite especificar el pseudo-elemento <code>::first-letter</code>?",
+        opciones: ["El aspecto de la primera letra de texto", "El aspecto de la primera línea", "El aspecto de la primera palabra", "El aspecto del primer párrafo"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El pseudo-elemento ::first-letter permite especificar el aspecto de la primera letra de texto. Si el primer carácter no es alfanumérico, el pseudo-elemento se aplica hasta el primer carácter alfanumérico."
+    },
+    {
+        id: 153, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Qué permiten los pseudo-elementos <code>::before</code> y <code>::after</code>?",
+        opciones: ["Añadir contenido a un elemento desde la hoja de estilo, al principio o al final del elemento", "Ocultar el primer y último hijo", "Cambiar el idioma del elemento", "Validar la página"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Los pseudo-elementos ::before y ::after permiten añadir contenido a un elemento desde la hoja de estilo, al principio o al final del elemento, mediante la propiedad content."
+    },
+    {
+        id: 154, tema: "css", nivel: "medio-alto", tipo: "tf", enfoque: "teoria",
+        enunciado: "El contenido generado con <code>::before</code> o <code>::after</code> puede seleccionarse con el ratón para copiarlo y pegarlo.",
+        opciones: ["Verdadero", "Falso"],
+        correcta: 1, aceptadas: null,
+        explicacion: "Es falso. El contenido generado no puede seleccionarse con el ratón (para copiarlo y pegarlo en otro documento, por ejemplo)."
+    },
+    {
+        id: 155, tema: "css", nivel: "medio-alto", tipo: "tf", enfoque: "aplicada",
+        enunciado: "En la propiedad <code>content</code> se pueden incluir etiquetas HTML y el navegador las interpretará como código.",
+        opciones: ["Verdadero", "Falso"],
+        correcta: 1, aceptadas: null,
+        explicacion: "Es falso. No está permitido incluir etiquetas HTML en la propiedad content: los navegadores muestran las etiquetas como texto, no como código HTML. El contenido de content sí puede incluir texto o una imagen indicando su URI."
+    },
+    {
+        id: 156, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "aplicada",
+        enunciado: "Para generar contadores con <code>::before</code>/<code>::after</code>, ¿qué propiedades se usan?",
+        opciones: ["content con counter(), counter-reset para poner a cero y counter-increment para aumentar", "solo content", "margin y padding", "counter y border-spacing"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Se pueden generar contadores mediante la propiedad content y el valor counter(nombre). El contador debe ponerse a cero con counter-reset y aumentarse con counter-increment."
+    },
+    /* ============================================================
+       BLOQUE 9 — CSS: estilos en cascada (mclibre: css-cascada)
+       ============================================================ */
+    {
+        id: 157, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Por qué se llaman \"en cascada\" las hojas de estilo?",
+        opciones: ["Porque las propiedades pueden estar escritas en varios sitios, los elementos anidados heredan propiedades, y dos reglas pueden aplicarse a un mismo elemento", "Porque los estilos caen de arriba hacia abajo en la pantalla", "Porque solo se aplican a listas", "Porque se escriben en varias líneas"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Se llaman \"en cascada\" porque las propiedades pueden estar en varios sitios, porque un elemento contenido en otro recibe también las propiedades del de fuera, y porque dos reglas distintas pueden aplicarse a un mismo elemento."
+    },
+    {
+        id: 158, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "Si dos propiedades definidas en distintos sitios NO entran en conflicto, ¿qué hace el navegador?",
+        opciones: ["Aplica todas las propiedades", "Aplica solo la última", "No aplica ninguna", "Aplica solo la primera"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Si las propiedades no entran en conflicto (por ejemplo, el color de fondo en un sitio y el tamaño de letra en otro), el navegador aplica todas las propiedades. Si entran en conflicto, existen reglas para decidir cuál tiene preferencia."
+    },
+    {
+        id: 159, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿En qué tres lugares distintos pueden aparecer las propiedades de estilo?",
+        opciones: ["En un archivo aparte (hoja de estilo enlazada), en la etiqueta <style> del <head>, y en el atributo style de un elemento", "Solo en el <body>", "En el archivo HTML, en el servidor y en el navegador", "En comentarios, en el DOCTYPE y en el <title>"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Las propiedades de estilo pueden aparecer en tres lugares: en un archivo distinto (hoja de estilo enlazada con <link>), en la etiqueta <style> del <head>, y en el atributo style de cualquier elemento."
+    },
+    {
+        id: 160, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿A qué se aplican las propiedades definidas en el atributo <code>style</code> de un elemento?",
+        opciones: ["Únicamente al elemento en el que se ha definido", "A toda la página", "A todas las páginas que enlacen la hoja de estilo", "A los elementos hermanos"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Las propiedades definidas en un archivo enlazado se aplican a todas las páginas que lo enlacen; las definidas en <style> solo a esa página; y las definidas en el atributo style de un elemento se aplican únicamente a ese elemento."
+    },
+    {
+        id: 161, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "Si se define la misma propiedad en distintos sitios, ¿cuál es el orden de precedencia?",
+        opciones: ["El atributo style se impone a la etiqueta <style>, y la etiqueta <style> se impone a la hoja de estilo enlazada", "La hoja de estilo enlazada se impone al atributo style", "La etiqueta <style> se impone al atributo style", "Siempre gana la hoja de estilo enlazada"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Las propiedades del atributo style se imponen a las de la etiqueta <style>; las de la etiqueta <style> se imponen a las de una hoja de estilo enlazada; y las del atributo style se imponen a las de una hoja enlazada."
+    },
+    {
+        id: 162, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "Si la misma propiedad está en varias hojas de estilo enlazadas, ¿cuál aplica el navegador?",
+        opciones: ["El valor definido en la última hoja de estilo enlazada (el último <link> del <head>)", "El valor de la primera hoja enlazada", "El promedio de los valores", "Ninguno"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Si las propiedades se encuentran en diferentes hojas de estilo, el navegador aplica el valor definido en la última hoja de estilo enlazada (es decir, en el último <link> del <head>). Además, también se aplica la hoja de estilo por defecto del navegador."
+    },
+    {
+        id: 163, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "aplicada",
+        enunciado: "Si una misma propiedad está definida para un elemento inferior (<code>p</code>) y para el superior que lo contiene (<code>div</code>), ¿cuál gana?",
+        codigo: "div { color: red; }\np { color: black; }",
+        opciones: ["Se aplica el valor del elemento inferior (el <p> se ve negro), sin importar el orden de las reglas", "Se aplica el valor del elemento superior (rojo)", "Depende del orden en que se escriban", "No se aplica ninguno"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Cuando un elemento está contenido en otro, hereda sus propiedades, pero si una misma propiedad está definida para el inferior y el superior, se aplica el valor del elemento inferior, independientemente del orden de las reglas."
+    },
+    {
+        id: 164, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "Cuando dos reglas se aplican al mismo elemento, se aplica la del selector de mayor especificidad. ¿Cuál es el primer criterio de especificidad?",
+        opciones: ["El número de atributos id en el selector", "El número de elementos en el selector", "La posición en la hoja de estilo", "El número de propiedades declaradas"],
+        correcta: 0, aceptadas: null,
+        explicacion: "La especificidad se calcula en orden: 1) número de atributos id, 2) número de otros atributos y pseudo-clases, 3) número de elementos, 4) posición en la hoja de estilo. Se aplica la regla del selector de mayor especificidad."
+    },
+    {
+        id: 165, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Cuál es el orden completo de los criterios de especificidad?",
+        opciones: ["1) nº de id, 2) nº de otros atributos y pseudo-clases, 3) nº de elementos, 4) posición", "1) posición, 2) nº de elementos, 3) nº de clases, 4) nº de id", "1) nº de elementos, 2) nº de id, 3) posición, 4) nº de clases", "Todos los criterios pesan igual"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Los criterios se aplican en orden: número de atributos id, número de otros atributos y pseudo-clases (los pseudo-elementos se ignoran), número de elementos, y posición en la hoja de estilo."
+    },
+    {
+        id: 166, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "aplicada",
+        enunciado: "Entre <code>p#nuevo</code> y <code>p</code>, ¿cuál regla se aplica y por qué?",
+        codigo: "p#nuevo { color: red; }\np { color: black; }",
+        opciones: ["Siempre p#nuevo, porque tiene un atributo id (más especificidad), sin importar el orden", "Siempre p, porque es más simple", "La última que aparezca en la hoja", "Depende del navegador"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Entre dos selectores con distinto número de atributos id, se aplica siempre el que tiene atributo id, independientemente del orden en que aparezcan en la hoja de estilo."
+    },
+    {
+        id: 167, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "aplicada",
+        enunciado: "Entre <code>div p</code> (2 elementos) y <code>p</code> (1 elemento), ¿cuál se aplica?",
+        codigo: "div p { color: red; }\np { color: black; }",
+        opciones: ["Se aplica siempre el que tiene más elementos (div p), sin importar el orden", "Se aplica siempre p", "El último de la hoja", "Ambos por igual"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Cuando dos selectores tienen igual número de id y de otros atributos, se aplica el que tiene más elementos, independientemente del orden en que aparezcan."
+    },
+    {
+        id: 168, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "aplicada",
+        enunciado: "Si a un elemento le afectan dos selectores con la MISMA especificidad, ¿cuál aplica el navegador?",
+        opciones: ["La propiedad que aparece después en la hoja de estilo", "La que aparece antes en la hoja de estilo", "La que tenga el nombre más corto", "Ninguna de las dos"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Si a un elemento le afectan dos selectores con la misma especificidad, el navegador aplica la propiedad que aparece después en la hoja de estilo."
+    },
+    /* ============================================================
+       BLOQUE 10 — HTML: comentarios y validación (Pres. 2 + mclibre)
+       ============================================================ */
+    {
+        id: 169, tema: "html", nivel: "bajo", tipo: "fill", enfoque: "aplicada",
+        enunciado: "Un comentario en HTML se abre con <code>&lt;!--</code> y se cierra con ______ .",
+        opciones: null, correcta: null,
+        aceptadas: ["-->", "--&gt;"],
+        explicacion: "Puede agregar comentarios a su código HTML: se abren con <!-- y se cierran con -->."
+    },
+    {
+        id: 170, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "Según los apuntes de validación, ¿por qué necesitan los ordenadores exactitud y precisión?",
+        opciones: ["Porque, a diferencia de los humanos, no están preparados para afrontar información incompleta o errónea", "Porque procesan más lento que los humanos", "Porque no pueden leer texto", "Porque no tienen memoria"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Los humanos estamos preparados para afrontar situaciones con información incompleta o errónea, pero los ordenadores necesitan exactitud y precisión para poder seguir adelante."
+    },
+    {
+        id: 171, tema: "html", nivel: "medio-alto", tipo: "tf", enfoque: "teoria",
+        enunciado: "HTML no es un lenguaje de programación, pero tiene su propio vocabulario (marcas, atributos y valores) y su propia sintaxis.",
+        opciones: ["Verdadero", "Falso"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El HTML no es un lenguaje de programación, pero tiene su propio vocabulario (las marcas, atributos y valores de atributos) y su propia sintaxis (las reglas de utilización de sus elementos)."
+    },
+    {
+        id: 172, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "En el año 2000, ¿qué intentó el W3C con el XHTML y cuál fue el resultado?",
+        opciones: ["Obligar a que las páginas dejaran de tener errores de sintaxis; fue un fracaso", "Eliminar el HTML por completo; tuvo éxito total", "Crear un nuevo navegador; se abandonó", "Permitir más errores de sintaxis; funcionó"],
+        correcta: 0, aceptadas: null,
+        explicacion: "En el año 2000, el W3C intentó con el XHTML obligar a que las páginas web dejaran de tener errores de sintaxis. Ese intento fue un fracaso, y en HTML 5 se tomó el camino contrario, detallando cómo actuar ante violaciones de la sintaxis."
+    },
+    {
+        id: 173, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Qué debemos utilizar para ayudarnos a detectar errores en las páginas?",
+        opciones: ["Validadores", "Compiladores", "Depuradores de imágenes", "Servidores de correo"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Para ayudarnos a detectar errores debemos utilizar validadores, tanto en el editor como en el navegador."
+    },
+    {
+        id: 174, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "aplicada",
+        enunciado: "El W3C Markup Validation Service permite hacer la validación de tres maneras. ¿Cuáles son?",
+        opciones: ["Dando la dirección web del recurso, subiendo el archivo, o copiando el código fuente en un formulario", "Solo por correo electrónico", "Solo instalando un programa de pago", "Solo desde el servidor web"],
+        correcta: 0, aceptadas: null,
+        explicacion: "La validación se puede hacer de tres maneras: dando la dirección web del recurso, subiendo el archivo mediante un formulario, o copiando el código fuente en un formulario."
+    },
+    {
+        id: 175, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "Para la validación de HTML 5, ¿qué validador utiliza el del W3C?",
+        opciones: ["El validador de validator.nu", "Un validador propio de Google", "El validador de XHTML de 2000", "Ningún validador externo"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Para la validación de HTML 5, el validador del W3C utiliza el validador de validator.nu, iniciado en 2005 por Henri Sivonen."
+    },
+    {
+        id: 176, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Por qué es una buena práctica escribir páginas sin errores de sintaxis, aunque los navegadores toleren errores?",
+        opciones: ["Porque crea páginas más fáciles de entender, modificar y reutilizar, y facilita encontrar el origen de errores futuros", "Porque las páginas cargan más rápido siempre", "Porque es obligatorio por ley", "Porque sin ello la página no se abre nunca"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Si nos acostumbramos a escribir páginas plagadas de errores, cuando los navegadores ya no puedan entenderlas será más difícil hallar el origen del error. Merece la pena acostumbrarse a no cometer errores y crear páginas más fáciles de entender, modificar y reutilizar."
+    },
+    /* ============================================================
+       BLOQUE 11 — Ampliación fiel: HTML (estructura, colores,
+       target, formato, tablas, bloque/en línea, semántica)
+       ============================================================ */
+    {
+        id: 177, tema: "html", nivel: "bajo", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Qué define la declaración <code>&lt;!DOCTYPE html&gt;</code>?",
+        opciones: ["El tipo de documento", "El idioma de la página", "El color de fondo", "El título de la pestaña"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Todos los documentos HTML deben comenzar con una declaración de tipo de documento: <!DOCTYPE html>. Define el tipo de documento."
+    },
+    {
+        id: 178, tema: "html", nivel: "medio-alto", tipo: "fill", enfoque: "teoria",
+        enunciado: "El encabezado que define el encabezado MENOS importante es ______.",
+        opciones: null, correcta: null,
+        aceptadas: ["<h6>", "h6", "la etiqueta h6"],
+        explicacion: "<h1> define el encabezado más importante y <h6> define el encabezado menos importante."
+    },
+    {
+        id: 179, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "Según los apuntes, los elementos HTML etiquetan partes de contenido como...",
+        opciones: ["\"esto es un encabezado\", \"esto es un párrafo\", \"esto es un enlace\"", "\"esto es un color\", \"esto es una fuente\"", "\"esto es un servidor\", \"esto es una base de datos\"", "\"esto es JavaScript\", \"esto es CSS\""],
+        correcta: 0, aceptadas: null,
+        explicacion: "Los elementos HTML etiquetan partes de contenido como \"esto es un encabezado\", \"esto es un párrafo\", \"esto es un enlace\", etc."
+    },
+    {
+        id: 180, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "aplicada",
+        enunciado: "¿Qué valor del atributo <code>target</code> abre el documento en el marco principal?",
+        opciones: ["_parent", "_self", "_blank", "_top"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El valor _parent del atributo target abre el documento en el marco principal."
+    },
+    {
+        id: 181, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Cuál de estos NO es una forma de especificar colores HTML según los apuntes?",
+        opciones: ["CMYK", "RGB", "HEX", "HSL"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Los colores HTML se especifican con nombres predefinidos o con valores RGB, HEX, HSL, RGBA o HSLA. CMYK no figura entre esas formas."
+    },
+    {
+        id: 182, tema: "html", nivel: "medio-alto", tipo: "tf", enfoque: "teoria",
+        enunciado: "En HTML, un color se puede especificar usando un nombre de color.",
+        opciones: ["Verdadero", "Falso"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Nombres de colores: en HTML, un color se puede especificar usando un nombre de color."
+    },
+    {
+        id: 183, tema: "html", nivel: "bajo", tipo: "fill", enfoque: "teoria",
+        enunciado: "El elemento de formato que representa texto en negrita es ______.",
+        opciones: null, correcta: null,
+        aceptadas: ["<b>", "b", "la etiqueta b"],
+        explicacion: "El elemento <b> representa texto en negrita."
+    },
+    {
+        id: 184, tema: "html", nivel: "bajo", tipo: "fill", enfoque: "teoria",
+        enunciado: "El elemento de formato que representa texto importante es ______.",
+        opciones: null, correcta: null,
+        aceptadas: ["<strong>", "strong", "la etiqueta strong"],
+        explicacion: "El elemento <strong> representa texto importante."
+    },
+    {
+        id: 185, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "aplicada",
+        enunciado: "Para escribir X con el 2 como superíndice (X²), ¿qué elemento se usa?",
+        opciones: ["<sup>", "<sub>", "<small>", "<mark>"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El elemento <sup> define texto en superíndice; por eso X<sup>2</sup> muestra el 2 como superíndice."
+    },
+    {
+        id: 186, tema: "estilo", nivel: "medio-alto", tipo: "mc", enfoque: "aplicada",
+        enunciado: "Para agregar un borde a una tabla usando ancho y estilo, ¿qué propiedades aparecen en el ejemplo?",
+        codigo: "table, th, td {\n  border-width: 3px;\n  border-style: outset;\n}",
+        opciones: ["border-width y border-style", "border-collapse y padding", "margin y border-spacing", "width y height"],
+        correcta: 0, aceptadas: null,
+        explicacion: "En los apuntes de tablas se muestra un borde definido con border-width (por ejemplo 3px) y border-style (por ejemplo outset)."
+    },
+    {
+        id: 187, tema: "estilo", nivel: "medio-alto", tipo: "mc", enfoque: "aplicada",
+        enunciado: "En los apuntes de tablas, ¿qué propiedad se usa para dar color alternado a las filas pares?",
+        codigo: "tr:nth-child(even) {\n  background-color: #dddddd;\n}",
+        opciones: ["El selector tr:nth-child(even) con background-color", "border-spacing", "colspan", "text-align"],
+        correcta: 0, aceptadas: null,
+        explicacion: "En el ejemplo de tabla se usa tr:nth-child(even) con background-color para dar color de fondo a las filas pares."
+    },
+    {
+        id: 188, tema: "estilo", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "Según el resumen del capítulo de tablas, ¿qué propiedad CSS se usa para alinear el texto de la celda?",
+        opciones: ["text-align", "padding", "border", "colspan"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El resumen del capítulo indica: use la propiedad text-align (CSS) para alinear el texto de la celda."
+    },
+    {
+        id: 189, tema: "html", nivel: "medio-alto", tipo: "tf", enfoque: "teoria",
+        enunciado: "Según el resumen del capítulo, se utiliza el atributo <code>id</code> para definir de forma única una tabla.",
+        opciones: ["Verdadero", "Falso"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El resumen del capítulo indica: utilice el atributo id para definir de forma única una tabla."
+    },
+    {
+        id: 190, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Cuál de estos elementos figura en la lista de elementos a nivel de BLOQUE?",
+        opciones: ["<table>", "<span>", "<img>", "<code>"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El elemento <table> figura en la lista de elementos a nivel de bloque. <span>, <img> y <code> figuran entre los elementos en línea."
+    },
+    {
+        id: 191, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Cuál de estos elementos figura en la lista de elementos EN LÍNEA?",
+        opciones: ["<button>", "<footer>", "<section>", "<nav>"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El elemento <button> figura en la lista de elementos en línea. <footer>, <section> y <nav> figuran entre los elementos a nivel de bloque."
+    },
+    {
+        id: 192, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Cuál de estos elementos figura entre los elementos semánticos de los apuntes?",
+        opciones: ["<figure>", "<div>", "<span>", "<i>"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Entre los elementos semánticos figuran, además de otros: <article>, <aside>, <details>, <figcaption>, <figure>, <footer>, <header>, <main>, <mark>, <nav>, <section>, <summary> y <time>."
+    },
+    {
+        id: 193, tema: "html", nivel: "medio-alto", tipo: "tf", enfoque: "teoria",
+        enunciado: "Un elemento semántico describe claramente su significado tanto para el navegador como para el desarrollador.",
+        opciones: ["Verdadero", "Falso"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Un elemento semántico describe claramente su significado tanto para el navegador como para el desarrollador."
+    },
+    {
+        id: 194, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "Normalmente, ¿en qué secciones se puede dividir una página web según el apartado de <code>&lt;section&gt;</code>?",
+        opciones: ["Introducción, contenido e información de contacto", "Encabezado, cuerpo y JavaScript", "Título, subtítulo y pie", "Filas, columnas y celdas"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Normalmente, una página web se puede dividir en secciones de introducción, contenido e información de contacto."
+    },
+    /* ============================================================
+       BLOQUE 12 — Ampliación fiel: CSS (selectores, pseudo,
+       cascada, validación)
+       ============================================================ */
+    {
+        id: 195, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "aplicada",
+        enunciado: "¿A qué afecta un selector de descendientes con tres etiquetas, como <code>div li p</code>?",
+        codigo: "div li p {\n  color: red;\n}",
+        opciones: ["A los <p> dentro de un <li> que está dentro de un <div>, aunque haya etiquetas intermedias", "A todos los <p>, <li> y <div>", "Solo a los <div>", "Al <p> inmediatamente posterior al <div>"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Si se escriben varias etiquetas seguidas (E F G...), las propiedades afectan a los elementos con la última etiqueta contenidos dentro de la anterior, y esta a su vez dentro de la anterior, aunque haya etiquetas intermedias. Aquí: los <p> dentro de un <li> dentro de un <div>."
+    },
+    {
+        id: 196, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "aplicada",
+        enunciado: "¿A qué afecta el selector de atributo <code>E[atributo~=\"valor\"]</code>?",
+        opciones: ["A los elementos que tengan ese atributo con ese valor (entre otros)", "A los elementos con ese atributo exactamente igual a ese valor", "A los elementos cuyo atributo empiece por ese valor", "A los elementos sin ese atributo"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Con E[atributo~=\"valor\"], las propiedades afectan a todos los elementos que tengan establecido ese atributo con ese valor (entre otros)."
+    },
+    {
+        id: 197, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "aplicada",
+        enunciado: "Para aplicar una clase a cualquier etiqueta, además de <code>.nombre-clase</code>, ¿qué selector universal equivalente puede usarse?",
+        opciones: ["*.nombre-clase", "#nombre-clase", "nombre-clase()", "?nombre-clase"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Para definir una clase aplicable a cualquier etiqueta se puede escribir un punto y el nombre de la clase (.nombre-clase) o el selector universal *.nombre-clase."
+    },
+    {
+        id: 198, tema: "css", nivel: "medio-alto", tipo: "tf", enfoque: "teoria",
+        enunciado: "Si solo se incluye la pseudo-clase <code>:link</code> en la hoja de estilo, el aspecto del enlace cambiará al hacer clic en él.",
+        opciones: ["Verdadero", "Falso"],
+        correcta: 1, aceptadas: null,
+        explicacion: "Es falso. Si solo se incluye la pseudo-clase :link, el aspecto no cambiará al hacer clic. Es necesario incluir las dos pseudo-clases :link y :visited para que el aspecto del enlace cambie al hacer clic."
+    },
+    {
+        id: 199, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "aplicada",
+        enunciado: "Con <code>div :first-child</code> (sin indicar el tipo de elemento), ¿a qué se aplica el estilo?",
+        codigo: "div :first-child {\n  color: red;\n}",
+        opciones: ["Al primer elemento dentro de la división, sea cual sea el elemento", "Solo al primer <p> de la división", "A todos los hijos de la división", "A ningún elemento"],
+        correcta: 0, aceptadas: null,
+        explicacion: "En este caso la pseudo-clase :first-child se aplica al primer elemento dentro de la división, sea cual sea el elemento, ya que en la hoja de estilo no se especifica el elemento."
+    },
+    {
+        id: 200, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "aplicada",
+        enunciado: "El contenido generado con la propiedad <code>content</code> puede incluir una imagen. ¿Cómo se indica?",
+        codigo: "p.ff::before {\n  content: url(\"../icono-ff.svg\");\n}",
+        opciones: ["Indicando su URI con url(...)", "Con la etiqueta <img> dentro de content", "Con el atributo src", "No es posible incluir imágenes"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El contenido generado mediante la propiedad content puede incluir una imagen indicando su URI, por ejemplo content: url(\"../icono-ff.svg\")."
+    },
+    {
+        id: 201, tema: "css", nivel: "medio-alto", tipo: "tf", enfoque: "aplicada",
+        enunciado: "El contador de un pseudo-elemento solo puede incrementarse de uno en uno.",
+        opciones: ["Verdadero", "Falso"],
+        correcta: 1, aceptadas: null,
+        explicacion: "Es falso. El contador puede incrementarse en cualquier cantidad entera (por ejemplo, counter-increment: cuenta-parrafos 10)."
+    },
+    {
+        id: 202, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "aplicada",
+        enunciado: "Entre <code>div.viejo p</code> (con una clase) y <code>div p</code> (sin clase), ¿cuál se aplica?",
+        codigo: "div.viejo p { color: red; }\ndiv p { color: black; }",
+        opciones: ["Siempre div.viejo p, porque tiene más atributos class, sin importar el orden", "Siempre div p", "El último de la hoja de estilo", "Depende del navegador"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Con igual número de id, se compara el número de otros atributos y pseudo-clases: se aplica siempre el selector con más atributos class, independientemente del orden en que aparezcan."
+    },
+    {
+        id: 203, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "Además de las propiedades definidas por el creador de la página, ¿qué otra hoja de estilo se aplica?",
+        opciones: ["La hoja de estilo por defecto del navegador", "La hoja de estilo del sistema operativo", "La hoja de estilo del servidor web", "Ninguna otra"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Además de las propiedades definidas por el creador de la página web, hay que tener en cuenta que también se aplican las propiedades definidas en la hoja de estilo por defecto del navegador."
+    },
+    {
+        id: 204, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "Al calcular la especificidad, ¿qué ocurre con los pseudo-elementos?",
+        opciones: ["Se ignoran", "Cuentan como atributos id", "Cuentan doble", "Tienen la máxima prioridad"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El segundo criterio de especificidad es el número de otros atributos y pseudo-clases en el selector; los pseudo-elementos se ignoran."
+    },
+    {
+        id: 205, tema: "html", nivel: "medio-alto", tipo: "tf", enfoque: "teoria",
+        enunciado: "Uno de los motivos del éxito de la web fue que los navegadores siempre han sido capaces de procesar documentos con errores.",
+        opciones: ["Verdadero", "Falso"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Quizás uno de los motivos del éxito de la web (es decir, del HTML) fue que los navegadores siempre han sido capaces de procesar documentos con errores y de conseguir en muchos casos mostrarlos como deseaba su autor."
+    },
+    {
+        id: 206, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "El W3C ofrece validadores que permiten validar, entre otros, documentos...",
+        opciones: ["HTML, XHTML, CSS, SVG, MathML, XML", "solo HTML", "solo CSS", "solo imágenes"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El W3C ofrece desde hace muchos años varios validadores que permiten validar todo tipo de documentos (HTML, XHTML, CSS, SVG, MathML, XML, etc.)."
+    },
+    {
+        id: 207, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Quién inició el validador validator.nu y en qué fundación trabaja desde 2007?",
+        opciones: ["Henri Sivonen, que desde 2007 trabaja en la fundación Mozilla", "Tim Berners-Lee, en el W3C", "Bartolomé Sintes, en mclibre", "Brendan Eich, en Google"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El validador validator.nu fue iniciado en 2005 por Henri Sivonen, que desde 2007 trabaja en la fundación Mozilla."
+    },
+    {
+        id: 208, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "En Firefox, ¿a qué extensión se puede recurrir para validar, ya que hacerlo por las webs de validadores es un poco farragoso?",
+        opciones: ["Web Developer", "React DevTools", "Adblock", "Lighthouse"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Como la validación por las webs de los validadores es un poco farragosa, en Firefox se puede recurrir a extensiones como Web Developer."
+    },
+    {
+        id: 209, tema: "html", nivel: "medio-alto", tipo: "tf", enfoque: "teoria",
+        enunciado: "Aunque en HTML 5 se mantiene una variante con sintaxis estricta, el XHTML 5, su uso real es residual.",
+        opciones: ["Verdadero", "Falso"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Aunque en HTML 5 se mantiene una variante con sintaxis estricta, el XHTML 5, su uso real es residual."
+    },
+    {
+        id: 210, tema: "css", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "¿Cuándo se aplican a un elemento dos reglas distintas en CSS?",
+        opciones: ["Cuando el elemento coincide con los selectores de ambas reglas", "Cuando ambas reglas están en el mismo archivo", "Cuando ambas usan la misma propiedad", "Nunca ocurre"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Dos reglas distintas se aplican a un mismo elemento cuando el elemento coincide con los selectores de ambas reglas. La que se aplica es la del selector de mayor especificidad."
+    },
+    {
+        id: 211, tema: "html", nivel: "bajo", tipo: "tf", enfoque: "teoria",
+        enunciado: "El elemento <code>&lt;div&gt;</code>, cuando se usa junto con CSS, se puede usar para diseñar bloques de contenido.",
+        opciones: ["Verdadero", "Falso"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Cuando se usa junto con CSS, el elemento <div> se puede usar para diseñar bloques de contenido."
+    },
+    {
+        id: 212, tema: "html", nivel: "bajo", tipo: "tf", enfoque: "teoria",
+        enunciado: "El elemento <code>&lt;span&gt;</code>, junto con CSS, se puede usar para diseñar partes del texto.",
+        opciones: ["Verdadero", "Falso"],
+        correcta: 0, aceptadas: null,
+        explicacion: "Cuando se usa junto con CSS, el elemento <span> se puede usar para diseñar partes del texto."
+    },
+    {
+        id: 213, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "aplicada",
+        enunciado: "En el resumen del capítulo de tablas, ¿qué elemento se usa para definir un título de tabla?",
+        opciones: ["<caption>", "<title>", "<th>", "<head>"],
+        correcta: 0, aceptadas: null,
+        explicacion: "El resumen indica: utilice el elemento <caption> HTML para definir un título de tabla."
+    },
+    {
+        id: 214, tema: "estilo", nivel: "bajo", tipo: "fill", enfoque: "teoria",
+        enunciado: "La propiedad que define el color de fondo de un elemento HTML es ______.",
+        opciones: null, correcta: null,
+        aceptadas: ["background-color"],
+        explicacion: "La propiedad background-color define el color de fondo de un elemento HTML."
+    },
+    {
+        id: 215, tema: "html", nivel: "medio-alto", tipo: "mc", enfoque: "teoria",
+        enunciado: "Según el apartado de imágenes de la Presentación 2, ¿qué crea la etiqueta <code>&lt;img&gt;</code> para la imagen referenciada?",
+        opciones: ["Un espacio de espera (placeholder)", "Una copia comprimida de la imagen", "Un enlace de descarga", "Una tabla de píxeles"],
+        correcta: 0, aceptadas: null,
+        explicacion: "La etiqueta <img> crea un espacio de espera para la imagen referenciada; las imágenes están vinculadas a las páginas web, no insertadas técnicamente en ellas."
+    }
+];
+
+</script>
+    <script>
+(function () {
+    const pantallaInicio = document.getElementById("pantalla-inicio");
+    const pantallaQuiz = document.getElementById("pantalla-quiz");
+    const pantallaResultado = document.getElementById("pantalla-resultado");
+    const filtroTema = document.getElementById("filtro-tema");
+    const filtroNivel = document.getElementById("filtro-nivel");
+    const btnComenzar = document.getElementById("btn-comenzar");
+    const btnAnterior = document.getElementById("btn-anterior");
+    const btnSiguiente = document.getElementById("btn-siguiente");
+    const btnComprobar = document.getElementById("btn-comprobar");
+    const btnCorregir = document.getElementById("btn-corregir");
+    const btnRevisar = document.getElementById("btn-revisar");
+    const btnReiniciar = document.getElementById("btn-reiniciar");
+    const progresoTexto = document.getElementById("progreso-texto");
+    const barraProgreso = document.getElementById("barra-progreso");
+    const etiquetas = document.getElementById("etiquetas");
+    const tituloPregunta = document.getElementById("titulo-pregunta");
+    const bloqueCodigo = document.getElementById("bloque-codigo");
+    const zonaRespuesta = document.getElementById("zona-respuesta");
+    const feedback = document.getElementById("feedback");
+    const puntajeGeneral = document.getElementById("puntaje-general");
+    const desglose = document.getElementById("desglose");
+    const revision = document.getElementById("revision");
+
+    const ETIQUETAS = {
+        html: { clase: "badge-html", texto: "HTML" },
+        css: { clase: "badge-css", texto: "CSS" },
+        estilo: { clase: "badge-box", texto: "Estilos y presentación" }
+    };
+
+    const TIPOS = {
+        mc: "Multiple choice",
+        tf: "Verdadero / Falso",
+        fill: "Completar la frase"
+    };
+
+    let recorido = [];
+    let indice = 0;
+    let respuestas = [];
+    let corregido = false;
+
+    function normalizar(texto) {
+        return String(texto)
+            .trim()
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/\s+/g, " ");
+    }
+
+    function esCorrecta(pregunta, valor) {
+        if (valor === null || valor === undefined || valor === "") {
+            return false;
+        }
+        if (pregunta.tipo === "fill") {
+            const dado = normalizar(valor);
+            return pregunta.aceptadas.some(function (opcion) {
+                return normalizar(opcion) === dado;
+            });
+        }
+        return Number(valor) === pregunta.correcta;
+    }
+
+    function filtrarPreguntas() {
+        const tema = filtroTema.value;
+        const nivel = filtroNivel.value;
+        return PREGUNTAS.filter(function (pregunta) {
+            const okTema = tema === "todos" || pregunta.tema === tema;
+            const okNivel = nivel === "todos" || pregunta.nivel === nivel;
+            return okTema && okNivel;
+        });
+    }
+
+    function escaparHtml(s) {
+        return String(s)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
+    }
+
+    // Muestra el texto tal cual (etiquetas como <h1>, <!DOCTYPE html>, etc. se ven
+    // como texto), pero conserva el resaltado intencional con <code>...</code>.
+    function richText(s) {
+        s = String(s)
+            .replace(/<code>/g, "\u0001")
+            .replace(/<\/code>/g, "\u0002");
+        // decodificar entidades a texto crudo (&amp; al final)
+        s = s
+            .replace(/&lt;/g, "<")
+            .replace(/&gt;/g, ">")
+            .replace(/&quot;/g, '"')
+            .replace(/&#39;/g, "'")
+            .replace(/&amp;/g, "&");
+        // escapar todo para mostrarlo como texto
+        s = s
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
+        // restaurar el resaltado <code>
+        return s.replace(/\u0001/g, "<code>").replace(/\u0002/g, "</code>");
+    }
+
+    function badge(clase, texto) {
+        return '<span class="badge ' + clase + '">' + texto + "</span>";
+    }
+
+    function pintarEtiquetas(pregunta) {
+        const nivelClase = pregunta.nivel === "bajo" ? "badge-bajo" : "badge-medio";
+        const nivelTexto = pregunta.nivel === "bajo" ? "Nivel bajo" : "Nivel medio-alto";
+        const tema = ETIQUETAS[pregunta.tema];
+        const enfoque = pregunta.enfoque === "aplicada" ? "Teoría aplicada" : "Teoría";
+        etiquetas.innerHTML = [
+            badge(nivelClase, nivelTexto),
+            badge(tema.clase, tema.texto),
+            badge("badge-tipo", TIPOS[pregunta.tipo]),
+            badge("badge-enfoque", enfoque)
+        ].join("");
+    }
+
+    function guardarRespuestaActual() {
+        const pregunta = recorido[indice];
+        if (!pregunta) {
+            return;
+        }
+        if (pregunta.tipo === "fill") {
+            const campo = zonaRespuesta.querySelector("input");
+            respuestas[indice] = campo ? campo.value : "";
+            return;
+        }
+        const elegida = zonaRespuesta.querySelector("input:checked");
+        respuestas[indice] = elegida ? Number(elegida.value) : null;
+    }
+
+    function mostrarFeedback(pregunta, valor) {
+        feedback.classList.remove("oculto", "ok", "mal");
+        if (valor === null || valor === undefined || valor === "") {
+            feedback.classList.add("mal");
+            feedback.textContent = "Todavía no respondiste esta consigna.";
+            return;
+        }
+        const bien = esCorrecta(pregunta, valor);
+        feedback.classList.add(bien ? "ok" : "mal");
+        feedback.innerHTML = bien
+            ? "<strong>Correcto.</strong> " + richText(pregunta.explicacion)
+            : "<strong>Incorrecto.</strong> " + richText(pregunta.explicacion);
+    }
+
+    function marcarOpciones(pregunta) {
+        if (pregunta.tipo === "fill") {
+            return;
+        }
+        const valor = respuestas[indice];
+        zonaRespuesta.querySelectorAll(".opcion").forEach(function (label) {
+            const input = label.querySelector("input");
+            label.classList.remove("correcta", "incorrecta");
+            if (Number(input.value) === pregunta.correcta) {
+                label.classList.add("correcta");
+            } else if (valor !== null && Number(input.value) === Number(valor)) {
+                label.classList.add("incorrecta");
+            }
+        });
+    }
+
+    function renderPregunta() {
+        const pregunta = recorido[indice];
+        const total = recorido.length;
+        progresoTexto.textContent = "Pregunta " + (indice + 1) + " de " + total;
+        barraProgreso.style.width = ((indice + 1) / total) * 100 + "%";
+        pintarEtiquetas(pregunta);
+        tituloPregunta.innerHTML = richText(pregunta.enunciado);
+
+        if (pregunta.codigo) {
+            bloqueCodigo.classList.remove("oculto");
+            bloqueCodigo.querySelector("code").textContent = pregunta.codigo;
+        } else {
+            bloqueCodigo.classList.add("oculto");
+            bloqueCodigo.querySelector("code").textContent = "";
+        }
+
+        if (pregunta.tipo === "fill") {
+            const valor = respuestas[indice] || "";
+            zonaRespuesta.innerHTML =
+                '<label>Tu respuesta' +
+                '<input class="campo-completar" type="text" autocomplete="off" spellcheck="true" value="">' +
+                "</label>";
+            zonaRespuesta.querySelector("input").value = valor;
+        } else {
+            const grupo = "pregunta-" + pregunta.id;
+            zonaRespuesta.innerHTML = '<div class="opciones"></div>';
+            const caja = zonaRespuesta.querySelector(".opciones");
+            pregunta.opciones.forEach(function (texto, i) {
+                const id = grupo + "-" + i;
+                const label = document.createElement("label");
+                label.className = "opcion";
+                label.setAttribute("for", id);
+                label.innerHTML =
+                    '<input type="radio" name="' + grupo + '" id="' + id + '" value="' + i + '">' +
+                    "<span>" + richText(texto) + "</span>";
+                caja.appendChild(label);
+            });
+            if (respuestas[indice] !== null && respuestas[indice] !== undefined) {
+                const actual = zonaRespuesta.querySelector(
+                    'input[value="' + respuestas[indice] + '"]'
+                );
+                if (actual) {
+                    actual.checked = true;
+                }
+            }
+        }
+
+        btnAnterior.disabled = indice === 0;
+        btnSiguiente.textContent = indice === total - 1 ? "Ir a corregir" : "Siguiente";
+
+        if (corregido) {
+            mostrarFeedback(pregunta, respuestas[indice]);
+            marcarOpciones(pregunta);
+        } else {
+            feedback.classList.add("oculto");
+            feedback.textContent = "";
+        }
+
+        const foco = zonaRespuesta.querySelector("input");
+        if (foco) {
+            foco.focus();
+        }
+    }
+
+    function mezclarOpciones(pregunta) {
+        // Solo mezclamos multiple choice. Devuelve una copia de la pregunta
+        // con las opciones barajadas y el índice "correcta" reubicado.
+        if (pregunta.tipo !== "mc" || !Array.isArray(pregunta.opciones)) {
+            return pregunta;
+        }
+        const orden = pregunta.opciones.map(function (_, i) { return i; });
+        for (let k = orden.length - 1; k > 0; k--) {
+            const j = Math.floor(Math.random() * (k + 1));
+            const tmp = orden[k];
+            orden[k] = orden[j];
+            orden[j] = tmp;
+        }
+        const nuevasOpciones = orden.map(function (i) { return pregunta.opciones[i]; });
+        const nuevaCorrecta = orden.indexOf(pregunta.correcta);
+        const copia = {};
+        for (const clave in pregunta) {
+            copia[clave] = pregunta[clave];
+        }
+        copia.opciones = nuevasOpciones;
+        copia.correcta = nuevaCorrecta;
+        return copia;
+    }
+
+    function iniciar() {
+        recorido = filtrarPreguntas().map(mezclarOpciones);
+        if (recorido.length === 0) {
+            window.alert("No hay preguntas para ese filtro. Elegí otra combinación.");
+            return;
+        }
+        indice = 0;
+        respuestas = recorido.map(function () {
+            return null;
+        });
+        corregido = false;
+        revision.innerHTML = "";
+        pantallaInicio.classList.add("oculto");
+        pantallaResultado.classList.add("oculto");
+        pantallaQuiz.classList.remove("oculto");
+        renderPregunta();
+    }
+
+    function irAnterior() {
+        guardarRespuestaActual();
+        if (indice > 0) {
+            indice -= 1;
+            renderPregunta();
+        }
+    }
+
+    function irSiguiente() {
+        guardarRespuestaActual();
+        if (indice < recorido.length - 1) {
+            indice += 1;
+            renderPregunta();
+            return;
+        }
+        corregirTodo();
+    }
+
+    function comprobarActual() {
+        guardarRespuestaActual();
+        const pregunta = recorido[indice];
+        mostrarFeedback(pregunta, respuestas[indice]);
+        marcarOpciones(pregunta);
+    }
+
+    function ficha(titulo, correctas, total) {
+        const porcentaje = total === 0 ? 0 : Math.round((correctas / total) * 100);
+        return (
+            '<article class="ficha-desglose">' +
+            "<strong>" + titulo + "</strong>" +
+            "<span>" + correctas + " / " + total + " (" + porcentaje + "%)</span>" +
+            "</article>"
+        );
+    }
+
+    function textoRespuesta(pregunta, valor) {
+        if (valor === null || valor === undefined || valor === "") {
+            return "Sin responder";
+        }
+        if (pregunta.tipo === "fill") {
+            return escaparHtml(valor);
+        }
+        return richText(pregunta.opciones[valor]);
+    }
+
+    function textoCorrecta(pregunta) {
+        if (pregunta.tipo === "fill") {
+            return escaparHtml(pregunta.aceptadas[0]);
+        }
+        return richText(pregunta.opciones[pregunta.correcta]);
+    }
+
+    function corregirTodo() {
+        guardarRespuestaActual();
+        corregido = true;
+        let correctas = 0;
+        const porTema = {
+            html: { ok: 0, total: 0 },
+            css: { ok: 0, total: 0 },
+            estilo: { ok: 0, total: 0 }
+        };
+        const porNivel = {
+            bajo: { ok: 0, total: 0 },
+            "medio-alto": { ok: 0, total: 0 }
+        };
+
+        recorido.forEach(function (pregunta, i) {
+            const bien = esCorrecta(pregunta, respuestas[i]);
+            if (bien) {
+                correctas += 1;
+            }
+            porTema[pregunta.tema].total += 1;
+            porNivel[pregunta.nivel].total += 1;
+            if (bien) {
+                porTema[pregunta.tema].ok += 1;
+                porNivel[pregunta.nivel].ok += 1;
+            }
+        });
+
+        const total = recorido.length;
+        const porcentaje = Math.round((correctas / total) * 100);
+        puntajeGeneral.textContent = correctas + " de " + total + " respuestas correctas (" + porcentaje + "%).";
+
+        desglose.innerHTML = [
+            ficha("Nivel bajo", porNivel.bajo.ok, porNivel.bajo.total),
+            ficha("Nivel medio-alto", porNivel["medio-alto"].ok, porNivel["medio-alto"].total),
+            ficha("HTML", porTema.html.ok, porTema.html.total),
+            ficha("CSS", porTema.css.ok, porTema.css.total),
+            ficha("Estilos y presentación", porTema.estilo.ok, porTema.estilo.total)
+        ].filter(function (html, i) {
+            const totales = [
+                porNivel.bajo.total,
+                porNivel["medio-alto"].total,
+                porTema.html.total,
+                porTema.css.total,
+                porTema.estilo.total
+            ];
+            return totales[i] > 0;
+        }).join("");
+
+        revision.innerHTML = "<h3>Revisión</h3>";
+        recorido.forEach(function (pregunta, i) {
+            const bien = esCorrecta(pregunta, respuestas[i]);
+            const tema = ETIQUETAS[pregunta.tema];
+            const nivelClase = pregunta.nivel === "bajo" ? "badge-bajo" : "badge-medio";
+            const nivelTexto = pregunta.nivel === "bajo" ? "Nivel bajo" : "Nivel medio-alto";
+            const item = document.createElement("article");
+            item.className = "item-revision " + (bien ? "es-correcta" : "es-incorrecta");
+            const filaCorrecta = bien
+                ? ""
+                : '<p class="tu-respuesta correcta-esperada"><strong>Respuesta correcta:</strong> ' + textoCorrecta(pregunta) + "</p>";
+            item.innerHTML =
+                '<div class="etiquetas">' +
+                badge(nivelClase, nivelTexto) +
+                badge(tema.clase, tema.texto) +
+                badge("badge-tipo", TIPOS[pregunta.tipo]) +
+                "</div>" +
+                "<h3>" + (i + 1) + ". " + richText(pregunta.enunciado) + "</h3>" +
+                (pregunta.codigo ? "<pre><code></code></pre>" : "") +
+                '<p class="tu-respuesta"><strong>Tu respuesta:</strong> ' + textoRespuesta(pregunta, respuestas[i]) + "</p>" +
+                filaCorrecta +
+                '<p class="resultado-linea"><strong>Resultado:</strong> ' +
+                '<span class="resultado-chip ' + (bien ? "ok" : "mal") + '">' + (bien ? "Correcta" : "Incorrecta") + "</span></p>" +
+                '<p class="explicacion">' + richText(pregunta.explicacion) + "</p>";
+            if (pregunta.codigo) {
+                item.querySelector("code").textContent = pregunta.codigo;
+            }
+            revision.appendChild(item);
+        });
+
+        pantallaQuiz.classList.add("oculto");
+        pantallaResultado.classList.remove("oculto");
+        pantallaResultado.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function volverInicio() {
+        pantallaResultado.classList.add("oculto");
+        pantallaQuiz.classList.add("oculto");
+        pantallaInicio.classList.remove("oculto");
+        recorido = [];
+        indice = 0;
+        respuestas = [];
+        corregido = false;
+    }
+
+    btnComenzar.addEventListener("click", iniciar);
+    btnAnterior.addEventListener("click", irAnterior);
+    btnSiguiente.addEventListener("click", irSiguiente);
+    btnComprobar.addEventListener("click", comprobarActual);
+    btnCorregir.addEventListener("click", corregirTodo);
+    btnRevisar.addEventListener("click", function () {
+        revision.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    btnReiniciar.addEventListener("click", volverInicio);
+})();
+
+</script>
+</body>
+</html>
