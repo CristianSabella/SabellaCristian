@@ -35,7 +35,7 @@
   html { scroll-behavior: smooth; }
   body { font-family: "Inter", Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; overflow-x: hidden; }
   a { color: var(--blue); text-decoration: none; }
-  canvas#binary { position: fixed; inset: 0; z-index: -1; opacity: .35; }
+  canvas#binary { position: fixed; inset: 0; z-index: -1; opacity: .6; }
 
   /* NAV */
   nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; background: rgba(2, 7, 18, 0.8); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
@@ -1196,15 +1196,26 @@
   }, { threshold: 0.12 });
   document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
-  // Fondo binario
+  // Fondo de código (C#, JavaScript y SQL)
   const canvas = document.getElementById('binary');
   const ctx = canvas.getContext('2d');
   const fontSize = 16;
-  let drops = [];
+  const CODIGO = [
+    { color: '#a1007e', txt: 'public class Cliente { public int Id { get; set; } public string Nombre { get; set; } } var lista = new List<Cliente>(); foreach (var c in lista) Console.WriteLine(c.Nombre); public async Task<IActionResult> Get() => Ok(await _db.Clientes.ToListAsync()); if (x == null) throw new ArgumentNullException(nameof(x)); ' },
+    { color: '#1f6f99', txt: 'const datos = await fetch("/api/clientes").then(r => r.json()); document.querySelector("#app").innerHTML = ""; datos.forEach(d => console.log(d.nombre)); function sumar(a, b) { return a + b; } let total = items.reduce((acc, i) => acc + i.precio, 0); addEventListener("click", e => e.preventDefault()); ' },
+    { color: '#2f9e8f', txt: 'SELECT c.Nombre, SUM(v.Total) AS Total FROM Clientes c INNER JOIN Ventas v ON v.ClienteId = c.Id WHERE v.Fecha >= GETDATE() - 30 GROUP BY c.Nombre ORDER BY Total DESC; INSERT INTO Productos (Nombre, Precio) VALUES (@nombre, @precio); UPDATE Stock SET Cantidad = Cantidad - 1 WHERE Id = @id; ' }
+  ];
+  let cols = [];
+  function nuevaColumna(i) {
+    const lang = CODIGO[Math.floor(Math.random() * CODIGO.length)];
+    const sube = Math.random() < 0.5;
+    return { lang, sube, pos: Math.floor(Math.random() * lang.txt.length),
+             y: Math.random() * canvas.height, x: i * fontSize };
+  }
   function resize() {
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
-    drops = Array(Math.floor(canvas.width / fontSize)).fill(0).map(() => Math.random() * canvas.height);
+    cols = Array.from({ length: Math.floor(canvas.width / fontSize) }, (_, i) => nuevaColumna(i));
   }
   resize();
   window.addEventListener('resize', resize);
@@ -1213,11 +1224,19 @@
     ctx.fillStyle = 'rgba(5,11,20,0.15)';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.font = fontSize + 'px monospace';
-    for (let i = 0; i < drops.length; i++) {
-      ctx.fillStyle = i % 3 === 0 ? '#a1007e' : '#1f6f99';
-      ctx.fillText(Math.random() > 0.5 ? '1' : '0', i * fontSize, drops[i]);
-      drops[i] -= fontSize;
-      if (drops[i] < 0 && Math.random() > 0.975) drops[i] = canvas.height;
+    for (let i = 0; i < cols.length; i++) {
+      const c = cols[i];
+      const ch = c.lang.txt[c.pos % c.lang.txt.length];
+      c.pos++;
+      ctx.fillStyle = c.lang.color;
+      ctx.fillText(ch, c.x, c.y);
+      c.y += c.sube ? -fontSize : fontSize;
+      const afuera = c.sube ? c.y < 0 : c.y > canvas.height;
+      if (afuera && Math.random() > 0.975) {
+        const n = nuevaColumna(i);
+        n.y = n.sube ? canvas.height : 0;
+        cols[i] = n;
+      }
     }
   }
   setInterval(drawBinary, 50);
